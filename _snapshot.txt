@@ -1,0 +1,622 @@
+
+============================================================
+FILE: server.js
+============================================================
+const express = require("express");
+const session = require("express-session");
+const passport = require("passport");
+const DiscordStrategy = require("passport-discord").Strategy;
+const path = require("path");
+
+const app = express();
+
+// --- CONFIGURACIÓN DE LA SESIÓN ---
+app.use(session({
+  secret: "vantor-super-secret-key",
+  resave: false,
+  saveUninitialized: false,
+  cookie: { secure: false } 
+}));
+
+// --- CONFIGURACIÓN DE PASSPORT (Discord) ---
+// RECUERDA PONER AQUÍ TU CLIENT ID Y CLIENT SECRET
+const CLIENT_ID = "1578738688723128401";
+const CLIENT_SECRET = "sJ7CxJaS7U_nYLN0NKftWePjmgCFDbc_";
+const CALLBACK_URL = "http://localhost:3000/auth/callback";
+
+passport.serializeUser((user, done) => done(null, user));
+passport.deserializeUser((obj, done) => done(null, obj));
+
+passport.use(new DiscordStrategy({
+    clientID: CLIENT_ID,
+    clientSecret: CLIENT_SECRET,
+    callbackURL: CALLBACK_URL,
+    scope: ["identify", "guilds"]
+  },
+  (accessToken, refreshToken, profile, cb) => {
+    return cb(null, profile);
+  }
+));
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+// --- RUTAS ---
+app.set("view engine", "ejs");
+app.use(express.static(path.join(__dirname, "public")));
+
+// 1. Ruta principal (Landing Page / Inicio)
+
+// Middleware: attach Discord client to req
+if (typeof client !== 'undefined') {
+  app.use((req, res, next) => { req.client = client; next(); });
+}app.get("/", (req, res) => {
+  res.render("index", { botName: "Vantor | Official Bot", user: req.user });
+});
+
+// 1.5 Ruta de Documentación
+app.get("/docs", (req, res) => {
+  res.render("docs", { botName: "Vantor | Official Bot", user: req.user });
+});
+
+// 2. Ruta del Dashboard (Protegida - si no está logueado, lo manda a Discord)
+app.get("/dashboard", (req, res) => {
+  if (!req.user) {
+    return res.redirect("/auth/discord");
+  }
+  
+  // Filtramos los servidores donde el usuario es Admin (0x8) o tiene permiso de Gestionar (0x20)
+  const adminGuilds = req.user.guilds.filter(g => (g.permissions & 0x8) === 0x8 || (g.permissions & 0x20) === 0x20);
+  
+  res.render("profile", { 
+    user: req.user, 
+    guilds: adminGuilds 
+  });
+});
+
+// 3. Ruta para iniciar sesión
+app.get("/auth/discord", passport.authenticate("discord"));
+
+// 4. Ruta de callback (Vuelve de Discord)
+app.get("/auth/callback", 
+  passport.authenticate("discord", { failureRedirect: "/" }),
+  (req, res) => {
+    res.redirect("/"); // Redirige al inicio (donde ya aparecerá el botón Dashboard)
+  }
+);
+
+// 5. Ruta para cerrar sesión
+app.get("/logout", (req, res) => {
+  req.logout(() => {
+    res.redirect("/");
+  });
+});
+
+const PORT = 3000;
+// --- Dashboard Extra Routes ---
+const dashboardExtraRoutes = require('./routes/dashboard-extra');
+app.use('/dashboard', dashboardExtraRoutes);
+app.listen(PORT, () => {
+  console.log(`=========================================`);
+  console.log(`? Dashboard Web con Login de Discord.`);
+  console.log(`?? Abre tu navegador en: http://localhost:${PORT}`);
+  console.log(`=========================================`);
+});
+
+
+
+
+
+============================================================
+FILE: views/index.ejs
+============================================================
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vantor - Official Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+        <style>
+        body { 
+            background-color: #09090b; 
+            color: #a1a1aa; 
+            font-family: 'Inter', sans-serif;
+            /* Fondo de puntos en lugar de líneas */
+            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 0);
+            background-size: 30px 30px;
+            background-position: -19px -19px;
+        }
+        /* Efecto de luz roja que sigue al ratón (opcional, pero muy guapo) */
+        .glow-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            background: radial-gradient(circle 300px at var(--x) var(--y), rgba(139, 0, 0, 0.15), transparent 80%);
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .serious-card {
+            background-color: #09090b;
+            border: 1px solid #27272a;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, transform 0.2s ease;
+        }
+        .serious-card:hover {
+            border-color: #8B0000;
+            box-shadow: 0 0 20px rgba(139, 0, 0, 0.3);
+            background-color: #0f0f11;
+            transform: translateY(-2px); /* Se levanta un poquito */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-red-900 selection:text-white">
+    <div class="glow-cursor"></div>
+        <script>
+        document.addEventListener('mousemove', (e) => {
+            const glow = document.querySelector('.glow-cursor');
+            if (glow) {
+                glow.style.setProperty('--x', e.clientX + 'px');
+                glow.style.setProperty('--y', e.clientY + 'px');
+                glow.style.opacity = '1';
+            }
+        });
+        document.addEventListener('mouseleave', () => {
+            const glow = document.querySelector('.glow-cursor');
+            if (glow) glow.style.opacity = '0';
+        });
+    </script>
+
+    <!-- Navbar -->
+    <nav class="w-full h-14 flex items-center justify-between px-6 md:px-12 border-b border-white/5 bg-[#09090b]/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            <span class="text-base font-semibold tracking-wide text-white">VANTOR</span>
+            <span class="px-2 py-0.5 text-[10px] font-medium bg-white/5 text-gray-400 rounded-sm border border-white/10 uppercase tracking-wider">Beta</span>
+        </div>
+        <div class="flex items-center space-x-6 text-sm font-medium text-gray-400">
+            <a href="/docs" class="hover:text-white transition-colors">Documentación</a>
+            <a href="https://discord.gg/cfEuJhDYg4" target="_blank" class="hover:text-white transition-colors">Soporte</a>
+            
+            <% if (typeof user !== 'undefined' && user) { %>
+                <a href="/dashboard" class="bg-white text-black px-4 py-1.5 rounded text-sm hover:bg-gray-200 transition-colors font-medium flex items-center gap-2">
+                    <img src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png" class="w-4 h-4 rounded-full" alt="Avatar">
+                    Dashboard
+                </a>
+            <% } else { %>
+                <a href="/auth/discord" class="bg-white text-black px-4 py-1.5 rounded text-sm hover:bg-gray-200 transition-colors font-medium">
+                    Iniciar Sesión
+                </a>
+            <% } %>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="flex-grow flex flex-col items-center justify-center px-6 relative z-10">
+        
+        <div class="max-w-3xl w-full text-center space-y-6 mt-24 mb-24">
+            <div class="inline-flex items-center space-x-2 bg-white/5 border border-white/10 rounded-full px-3 py-1 text-xs font-medium text-gray-300 mb-4">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                <span>Sistemas operativos</span>
+            </div>
+            
+            <h1 class="text-4xl md:text-6xl font-semibold tracking-tight text-white leading-tight">
+                Infraestructura de moderación para Discord.
+            </h1>
+            
+            <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">
+                Vantor proporciona herramientas de seguridad, gestión de tickets y automatizaciones diseñadas para mantener comunidades estables y organizadas.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-6">
+                <a href="https://discord.com/oauth2/authorize?client_id=1578738688723128401&permissions=8&response_type=code&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Fcallback&integration_type=0&scope=bot+applications.commands.permissions.update" target="_blank" class="w-full sm:w-auto bg-white hover:bg-gray-200 text-black px-6 py-2.5 rounded text-sm font-medium transition-all text-center inline-block">
+    Añadir a Discord
+</a>
+                <a href="/docs" class="w-full sm:w-auto bg-transparent border border-white/10 hover:bg-white/5 text-white px-6 py-2.5 rounded text-sm font-medium transition-all text-center">
+                    Leer Documentación
+                </a>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-24">
+            <div class="serious-card p-6 rounded-lg">
+                <h3 class="text-white font-medium mb-2">Moderación Automática</h3>
+                <p class="text-sm text-gray-500 leading-relaxed">
+                    Sistemas de advertencias, timeouts y limpieza automática para mantener el orden.
+                </p>
+            </div>
+            <div class="serious-card p-6 rounded-lg">
+                <h3 class="text-white font-medium mb-2">Soporte Técnico</h3>
+                <p class="text-sm text-gray-500 leading-relaxed">
+                    Sistema de tickets completo con paneles personalizables y control total del staff.
+                </p>
+            </div>
+            <div class="serious-card p-6 rounded-lg">
+                <h3 class="text-white font-medium mb-2">Personalización Total</h3>
+                <p class="text-sm text-gray-500 leading-relaxed">
+                    Configura la bienvenida, las reglas, los mensajes y los canales según tu comunidad.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+        <!-- Footer Profesional Serio -->
+        <!-- Footer Profesional Serio -->
+    <footer class="w-full border-t border-white/5 bg-[#09090b] pt-12 pb-6 z-10 relative mt-auto">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                
+                <!-- Marca -->
+                <div class="col-span-1 md:col-span-1">
+                    <span class="text-lg font-semibold tracking-wide text-white block mb-4">VANTOR</span>
+                    <p class="text-xs text-gray-500 leading-relaxed pr-4">
+                        Infraestructura de moderación y soporte técnico diseñada para mantener comunidades estables y organizadas.
+                    </p>
+                </div>
+
+                <!-- Producto -->
+                <div>
+                    <h4 class="text-xs font-semibold text-gray-300 uppercase tracking-wider mb-4">Producto</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="/docs" class="hover:text-white transition-colors">Documentación</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Comandos</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Changelog</a></li>
+                    </ul>
+                </div>
+
+                <!-- Recursos -->
+                <div>
+                    <h4 class="text-xs font-semibold text-gray-300 uppercase tracking-wider mb-4">Recursos</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="https://discord.gg/cfEuJhDYg4" target="_blank" class="hover:text-white transition-colors">Servidor de Soporte</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Estado del Sistema</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Guía de Inicio</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal -->
+                <div>
+                    <h4 class="text-xs font-semibold text-gray-300 uppercase tracking-wider mb-4">Legal</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="/terms" class="hover:text-white transition-colors">Términos de Servicio</a></li>
+                        <li><a href="/privacy" class="hover:text-white transition-colors">Política de Privacidad</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Política de Cookies</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="border-t border-white/5 pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-gray-600">
+                <p>&copy; 2026 Vantor | Official Bot. Todos los derechos reservados.</p>
+                <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                    <span class="flex items-center">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-2"></span> 
+                        Sistemas Operativos
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
+
+
+
+
+
+
+
+============================================================
+FILE: views/profile.ejs
+============================================================
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vantor - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #09090b; 
+            color: #a1a1aa; 
+            font-family: 'Inter', sans-serif;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .serious-card {
+            background-color: #09090b;
+            border: 1px solid #27272a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-red-900 selection:text-white">
+
+    <nav class="w-full h-14 flex items-center justify-between px-6 md:px-12 border-b border-white/5 bg-[#09090b]/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="flex items-center space-x-4">
+            <a href="/" class="text-base font-semibold tracking-wide text-white hover:text-gray-300">VANTOR</a>
+            <span class="text-gray-600">/</span>
+            <span class="text-sm font-medium text-gray-400">Perfil</span>
+        </div>
+        <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-2 bg-white/5 py-1 px-3 rounded border border-white/10">
+                <img src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png" class="w-5 h-5 rounded-full" alt="Avatar">
+                <span class="text-sm font-medium text-gray-300"><%= user.username %></span>
+            </div>
+            <a href="/logout" class="text-sm font-medium text-red-500 hover:text-red-400 transition-colors">Salir</a>
+        </div>
+    </nav>
+
+    <main class="flex-grow flex flex-col items-center p-6 md:p-12 relative z-10">
+        
+        <div class="w-full max-w-3xl serious-card rounded-xl p-8">
+            <div class="flex items-center space-x-6 mb-8 pb-8 border-b border-white/5">
+                <img src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png" class="w-20 h-20 rounded-lg border border-white/10" alt="Avatar">
+                <div>
+                    <h1 class="text-2xl font-semibold text-white"><%= user.global_name || user.username %></h1>
+                    <p class="text-gray-500 text-sm mt-1">@<%= user.username %></p>
+                </div>
+            </div>
+
+            <h2 class="text-sm font-medium text-gray-400 uppercase tracking-wider mb-4">Servidores Gestionados</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <% if (guilds && guilds.length > 0) { %>
+                    <% guilds.forEach(function(guild) { %>
+                        <div class="flex items-center justify-between bg-white/5 p-3 rounded border border-white/5 hover:border-white/20 transition-colors cursor-pointer">
+                            <div class="flex items-center space-x-3 truncate">
+                                <% if (guild.icon) { %>
+                                    <img src="https://cdn.discordapp.com/icons/<%= guild.id %>/<%= guild.icon %>.png" class="w-8 h-8 rounded-full" alt="Icon">
+                                <% } else { %>
+                                    <div class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center text-gray-400 font-bold text-xs"><%= guild.name.charAt(0) %></div>
+                                <% } %>
+                                <span class="text-sm font-medium text-gray-200 truncate"><%= guild.name %></span>
+                            </div>
+                            <span class="text-xs text-gray-500">Configurar ?</span>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="col-span-2 p-6 text-center border border-white/5 rounded bg-white/5">
+                        <p class="text-sm text-gray-500">No se encontraron servidores con permisos de administrador.</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+    </main>
+</body>
+</html>
+
+
+
+============================================================
+FILE: views/docs.ejs
+============================================================
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vantor - Documentación</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #09090b; 
+            color: #a1a1aa; 
+            font-family: 'Inter', sans-serif;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .active-nav { border-left: 2px solid #8B0000; background-color: rgba(255,255,255,0.03); color: white !important; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <nav class="w-full h-14 flex items-center justify-between px-6 md:px-12 border-b border-white/5 bg-[#09090b]/80 backdrop-blur-md fixed top-0 w-full z-50">
+        <div class="flex items-center space-x-3">
+            <a href="/" class="text-base font-semibold tracking-wide text-white hover:text-gray-300">VANTOR</a>
+            <span class="text-gray-600">/</span>
+            <span class="text-sm font-medium text-gray-400">Docs</span>
+        </div>
+        <div class="flex items-center space-x-6 text-sm font-medium text-gray-400">
+            <a href="/" class="hover:text-white transition-colors">Inicio</a>
+            <a href="https://discord.gg/cfEuJhDYg4" target="_blank" class="hover:text-white transition-colors">Soporte</a>
+        </div>
+    </nav>
+
+    <div class="flex flex-grow pt-14">
+        <!-- Sidebar -->
+        <aside class="w-56 border-r border-white/5 hidden md:block fixed h-[calc(100vh-3.5rem)]">
+            <div class="p-4 py-8">
+                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4 px-2">Categorías</h3>
+                <ul class="space-y-1 text-sm text-gray-400">
+                    <li><a href="#inicio" class="block px-2 py-1.5 rounded active-nav transition-colors">Introducción</a></li>
+                    <li><a href="#moderacion" class="block px-2 py-1.5 rounded hover:bg-white/5 hover:text-white transition-colors">Moderación</a></li>
+                    <li><a href="#tickets" class="block px-2 py-1.5 rounded hover:bg-white/5 hover:text-white transition-colors">Tickets</a></li>
+                    <li><a href="#config" class="block px-2 py-1.5 rounded hover:bg-white/5 hover:text-white transition-colors">Configuración</a></li>
+                    <li><a href="#info" class="block px-2 py-1.5 rounded hover:bg-white/5 hover:text-white transition-colors">Información</a></li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Contenido -->
+        <main class="flex-grow md:ml-56 p-8 md:p-12 max-w-3xl">
+            
+            <section id="inicio" class="mb-12">
+                <h1 class="text-3xl font-semibold text-white mb-4">Documentación Técnica</h1>
+                <p class="text-sm text-gray-400 leading-relaxed mb-6">
+                    Bienvenido a la documentación oficial de Vantor. Aquí encontrarás las instrucciones necesarias para operar el bot en tu servidor de Discord.
+                </p>
+            </section>
+
+            <section id="moderacion" class="mb-12">
+                <h2 class="text-xl font-semibold text-white mb-4 pb-2 border-b border-white/5">Módulo de Moderación</h2>
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="text-sm font-medium text-white"><code class="text-red-400 bg-red-400/10 px-1 py-0.5 rounded">/ban</code></h4>
+                        <p class="text-sm text-gray-500 mt-1">Aplica un baneo permanente. Requiere privilegios de administrador.</p>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-medium text-white"><code class="text-red-400 bg-red-400/10 px-1 py-0.5 rounded">/kick</code></h4>
+                        <p class="text-sm text-gray-500 mt-1">Expulsa a un miembro del servidor.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tickets" class="mb-12">
+                <h2 class="text-xl font-semibold text-white mb-4 pb-2 border-b border-white/5">Sistema de Tickets</h2>
+                <p class="text-sm text-gray-400 leading-relaxed mb-4">Despliega el panel de soporte interactivo.</p>
+                <div class="bg-[#0f0f11] border border-white/5 p-4 rounded text-sm text-gray-300 mb-4">
+                    <code class="text-white">/ticket setup canal:#soporte categoria:#tickets</code>
+                </div>
+            </section>
+
+            <section id="config" class="mb-12">
+                <h2 class="text-xl font-semibold text-white mb-4 pb-2 border-b border-white/5">Configuración</h2>
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="text-sm font-medium text-white"><code class="text-red-400 bg-red-400/10 px-1 py-0.5 rounded">/setup-reglas</code></h4>
+                        <p class="text-sm text-gray-500 mt-1">Abre el editor visual para establecer las normas del servidor mediante un modal.</p>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-medium text-white"><code class="text-red-400 bg-red-400/10 px-1 py-0.5 rounded">/autoresponder</code></h4>
+                        <p class="text-sm text-gray-500 mt-1">Añade respuestas automáticas basadas en palabras clave.</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+</body>
+</html>
+
+
+
+============================================================
+FILE: routes/dashboard-extra.js
+============================================================
+const express = require('express');
+const router = express.Router();
+
+// Helper: get guild from Discord client
+function getGuild(req) {
+  const guildId = req.query.guild || req.session.guildId;
+  if (!guildId) return null;
+  const guild = req.client?.guilds?.cache?.get(guildId);
+  return guild || null;
+}
+
+// Helper: check if user is admin in guild
+function isAdmin(req, guild) {
+  if (!guild || !req.user) return false;
+  const member = guild.members.cache.get(req.user.id);
+  if (!member) return false;
+  return member.permissions.has('Administrator');
+}
+
+// GET /dashboard/stats
+router.get('/stats', async (req, res) => {
+  if (!req.user) return res.redirect('/');
+  const guild = getGuild(req);
+  if (!guild || !isAdmin(req, guild)) {
+    return res.redirect('/dashboard?error=no_access');
+  }
+
+  const range = req.query.range || '7d';
+  const days = range === 'today' ? 0 : range === '7d' ? 7 : 30;
+  const since = new Date(Date.now() - days * 86400000).toISOString();
+
+  try {
+    const db = req.app.locals.db; // Turso client
+    if (!db) {
+      return res.render('dashboard-stats', {
+        guild, currentRange: range,
+        stats: { memberCount: guild.memberCount, messageCount: 0, openTickets: 0, autoResponders: 0 },
+        recentTickets: []
+      });
+    }
+
+    // Query tickets
+    const ticketsResult = await db.execute({
+      sql: `SELECT user_tag, status, created_at FROM tickets 
+            WHERE guild_id = ? AND created_at >= ? 
+            ORDER BY created_at DESC LIMIT 10`,
+      args: [guild.id, since]
+    });
+
+    const openResult = await db.execute({
+      sql: `SELECT COUNT(*) as c FROM tickets WHERE guild_id = ? AND status = 'open'`,
+      args: [guild.id]
+    });
+
+    const arResult = await db.execute({
+      sql: `SELECT COUNT(*) as c FROM autoresponders WHERE guild_id = ?`,
+      args: [guild.id]
+    });
+
+    // Message count placeholder (needs a messages table)
+    const messageCount = 0; // Replace with real query if you add message logging
+
+    res.render('dashboard-stats', {
+      guild,
+      currentRange: range,
+      stats: {
+        memberCount: guild.memberCount,
+        messageCount,
+        openTickets: openResult.rows[0]?.c || 0,
+        autoResponders: arResult.rows[0]?.c || 0
+      },
+      recentTickets: ticketsResult.rows
+    });
+  } catch (err) {
+    console.error('Stats error:', err);
+    res.status(500).send('Failed to load stats');
+  }
+});
+
+// GET /dashboard/settings
+router.get('/settings', async (req, res) => {
+  if (!req.user) return res.redirect('/');
+  const guild = getGuild(req);
+  if (!guild || !isAdmin(req, guild)) {
+    return res.redirect('/dashboard?error=no_access');
+  }
+
+  // Filter roles that are "managed" (you can later store this in DB)
+  const managerRoles = guild.roles.cache
+    .filter(r => !r.managed && r.name !== '@everyone')
+    .map(r => ({ id: r.id, name: r.name, color: r.color }))
+    .slice(0, 10); // Limit for demo
+
+  res.render('dashboard-settings', { guild, managerRoles });
+});
+
+module.exports = router;
+
+
+
+============================================================
+PROJECT TREE
+============================================================
+public\assets\logo.png
+routes\dashboard-extra.js
+views\dashboard-settings.ejs
+views\dashboard-stats.ejs
+views\docs.ejs
+views\index.ejs
+views\profile.ejs
+index.ejs
+package-lock.json
+package.json
+server.js

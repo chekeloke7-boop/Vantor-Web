@@ -1,0 +1,86 @@
+﻿const express = require("express");
+const session = require("express-session");
+const passport = require("passport");
+const DiscordStrategy = require("passport-discord").Strategy;
+const path = require("path");
+
+const app = express();
+
+// --- CONFIGURACIÓN DE LA SESIÓN ---
+app.use(session({
+  secret: "vantor-super-secret-key",
+  resave: false,
+  saveUninitialized: false,
+  cookie: { secure: false }
+}));
+
+// --- CONFIGURACIÓN DE PASSPORT ---
+const CLIENT_ID = "1578738688723128401";
+const CLIENT_SECRET = "sJ7CxJaS7U_nYLN0NKftWePjmgCFDbc_";
+const CALLBACK_URL = "https://vantor-gg.onrender.com/auth/callback";
+
+passport.serializeUser((user, done) => done(null, user));
+passport.deserializeUser((obj, done) => done(null, obj));
+
+passport.use(new DiscordStrategy({
+    clientID: CLIENT_ID,
+    clientSecret: CLIENT_SECRET,
+    callbackURL: CALLBACK_URL,
+    scope: ["identify", "guilds"]
+  },
+  (accessToken, refreshToken, profile, cb) => {
+    return cb(null, profile);
+  }
+));
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+// --- RUTAS ---
+app.set("view engine", "ejs");
+app.use(express.static(path.join(__dirname, "public")));
+
+// 1. Ruta principal (Landing Page)
+app.get("/", (req, res) => {
+  res.render("index", { botName: "Vantor | Official Bot", user: req.user });
+});
+
+// 2. Documentación
+app.get("/docs", (req, res) => {
+  res.render("docs", { botName: "Vantor | Official Bot", user: req.user });
+});
+
+// 3. Dashboard (Protegida)
+app.get("/dashboard", (req, res) => {
+  if (!req.user) return res.redirect("/auth/discord");
+  const adminGuilds = req.user.guilds.filter(g => (g.permissions & 0x8) === 0x8 || (g.permissions & 0x20) === 0x20);
+  res.render("profile", { user: req.user, guilds: adminGuilds });
+});
+
+// 4. Rutas OAuth2
+app.get("/auth/discord", passport.authenticate("discord"));
+app.get("/auth/callback",
+  passport.authenticate("discord", { failureRedirect: "/" }),
+  (req, res) => { res.redirect("/"); }
+);
+app.get("/logout", (req, res) => {
+  req.logout(() => { res.redirect("/"); });
+});
+
+// --- DASHBOARD EXTRA ROUTES (AQUÍ, ANTES DE LISTEN) ---
+const dashboardExtraRoutes = require('./routes/dashboard-extra');
+app.use('/dashboard', dashboardExtraRoutes);
+console.log('[Vantor] Mounted /dashboard extra routes');
+
+// --- INICIO DEL SERVIDOR ---
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`=========================================`);
+  console.log(`✅ Dashboard Web con Login de Discord.`);
+  console.log(`🌐 Abre tu navegador en: http://localhost:${PORT}`);
+  console.log(`=========================================`);
+});
+
+
+
+

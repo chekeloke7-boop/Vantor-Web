@@ -1,0 +1,142 @@
+﻿const express = require('express');
+const router = express.Router();
+const { createClient } = require('@libsql/client');
+const axios = require('axios');
+require('dotenv').config();
+
+const db = createClient({ url: process.env.TURSO_URL, authToken: process.env.TURSO_TOKEN });
+router.use(express.urlencoded({ extended: true }));
+
+function getUserGuild(req) {
+  const guildId = req.query.guild || req.body.guild;
+  if (!guildId || !req.user || !req.user.guilds) return null;
+  const g = req.user.guilds.find(x => x.id === guildId);
+  if (!g) return null;
+  const isAdmin = (g.permissions & 0x8) === 0x8 || (g.permissions & 0x20) === 0x20;
+  return isAdmin ? g : null;
+}
+
+async function getDiscordData(guildId) {
+  try {
+    const [channelsRes, rolesRes] = await Promise.all([
+      axios.get(`https://discord.com/api/v10/guilds/${guildId}/channels`, { headers: { Authorization: `Bot ${process.env.BOT_TOKEN}` } }),
+      axios.get(`https://discord.com/api/v10/guilds/${guildId}/roles`, { headers: { Authorization: `Bot ${process.env.BOT_TOKEN}` } })
+    ]);
+    const textChannels = channelsRes.data.filter(c => c.type === 0);
+    const categories = channelsRes.data.filter(c => c.type === 4);
+    const roles = rolesRes.data.filter(r => r.name !== '@everyone' && !r.managed);
+    return { textChannels, categories, roles };
+  } catch (e) { return { textChannels: [], categories: [], roles: [] }; }
+}
+
+// STATS
+router.get('/api/stats', async (req, res) => {
+  if (!req.user) return res.status(401).json({ error: 'No auth' });
+  const guild = getUserGuild(req); if (!guild) return res.status(403).json({ error: 'No access' });
+  let stats = { memberCount: 0, messageCount: 0, autoResponders: 0 };
+  try {
+    if (process.env.BOT_TOKEN) {
+      const discordRes = await axios.get(`https://discord.com/api/v10/guilds/${guild.id}?with_counts=true`, { headers: { Authorization: `Bot ${process.env.BOT_TOKEN}` } });
+      stats.memberCount = discordRes.data.approximate_member_count || 0;
+    }
+    const s = await db.execute({ sql: `SELECT messages_count FROM server_stats WHERE guild_id = ?`, args: [guild.id] });
+    if (s.rows.length > 0) stats.messageCount = s.rows[0].messages_count;
+    const a = await db.execute({ sql: `SELECT COUNT(*) as c FROM autoresponders WHERE guild_id = ?`, args: [guild.id] });
+    stats.autoResponders = a.rows[0]?.c || 0;
+    res.json(stats);
+  } catch (err) { res.status(500).json({ error: 'Internal error' }); }
+});
+
+router.get('/stats', async (req, res) => {
+  if (!req.user) return res.redirect('/auth/discord');
+  const guildId = req.query.guild; if (!guildId) return res.redirect('/dashboard');
+  const adminGuilds = req.user.guilds.filter(g => (g.permissions & 0x8) === 0x8 || (g.permissions & 0x20) === 0x20);
+  const guild = adminGuilds.find(g => g.id === guildId); if (!guild) return res.redirect('/dashboard');
+  const range = req.query.range || '7d';
+  let stats = { memberCount: 0, messageCount: 0, autoResponders: 0 };
+  try {
+    if (process.env.BOT_TOKEN) {
+      const discordRes = await axios.get(`https://discord.com/api/v10/guilds/${guild.id}?with_counts=true`, { headers: { Authorization: `Bot ${process.env.BOT_TOKEN}` } });
+      stats.memberCount = discordRes.data.approximate_member_count || 0;
+    }
+    const s = await db.execute({ sql: `SELECT messages_count FROM server_stats WHERE guild_id = ?`, args: [guild.id] });
+    if (s.rows.length > 0) stats.messageCount = s.rows[0].messages_count;
+    const a = await db.execute({ sql: `SELECT COUNT(*) as c FROM autoresponders WHERE guild_id = ?`, args: [guild.id] });
+    stats.autoResponders = a.rows[0]?.c || 0;
+  } catch (err) {}
+  res.render('dashboard-stats', { user: req.user, guild, guilds: adminGuilds, currentRange: range, stats });
+});
+
+// SETTINGS
+router.get('/settings', async (req, res) => {
+  if (!req.user) return res.redirect('/auth/discord');
+  const guildId = req.query.guild; if (!guildId) return res.redirect('/dashboard');
+  const adminGuilds = req.user.guilds.filter(g => (g.permissions & 0x8) === 0x8 || (g.permissions & 0x20) === 0x20);
+  const guild = adminGuilds.find(g => g.id === guildId); if (!guild) return res.redirect('/dashboard');
+
+  const tab = req.query.tab || 'autoresponders';
+  let errorMsg = req.query.error || null, successMsg = req.query.success || null;
+  
+  let autoresponders = [], ticketConfig = null, welcomeConfig = null, logsConfig = null, modConfig = null, goodbyeConfig = null;
+  const { textChannels, categories, roles } = await getDiscordData(guild.id);
+
+  try {
+    const a = await db.execute({ sql: `SELECT * FROM autoresponders WHERE guild_id = ?`, args: [guild.id] });
+    autoresponders = a.rows;
+    const tc = await db.execute({ sql: `SELECT * FROM ticket_config WHERE guild_id = ?`, args: [guild.id] });
+    if (tc.rows.length > 0) ticketConfig = tc.rows[0];
+    const wc = await db.execute({ sql: `SELECT * FROM welcome_config WHERE guild_id = ?`, args: [guild.id] });
+    if (wc.rows.length > 0) welcomeConfig = wc.rows[0];
+    const lc = await db.execute({ sql: `SELECT * FROM logs_config WHERE guild_id = ?`, args: [guild.id] });
+    if (lc.rows.length > 0) logsConfig = lc.rows[0];
+    const mc = await db.execute({ sql: `SELECT * FROM mod_config WHERE guild_id = ?`, args: [guild.id] });
+    if (mc.rows.length > 0) modConfig = mc.rows[0];
+    const gc = await db.execute({ sql: `SELECT * FROM goodbye_config WHERE guild_id = ?`, args: [guild.id] });
+    if (gc.rows.length > 0) goodbyeConfig = gc.rows[0];
+  } catch (err) { console.error(err); }
+
+  res.render('dashboard-settings', { 
+      user: req.user, guild, guilds: adminGuilds, 
+      autoresponders, ticketConfig, welcomeConfig, logsConfig, modConfig, goodbyeConfig,
+      textChannels, categories, roles, currentTab: tab, errorMsg, successMsg 
+  });
+});
+
+// ACCIONES
+router.post('/settings/autoresponder/add', async (req, res) => {
+  const guild = getUserGuild(req); if (!guild) return res.redirect('/dashboard');
+  try { await db.execute({ sql: `INSERT INTO autoresponders (guild_id, trigger, response) VALUES (?, ?, ?)`, args: [guild.id, req.body.trigger.toLowerCase().trim(), req.body.response.trim()] }); res.redirect(`/dashboard/settings?guild=${guild.id}&tab=autoresponders&success=Added`); } catch (err) { res.redirect(`/dashboard/settings?guild=${guild.id}&tab=autoresponders&error=DB error`); }
+});
+router.get('/settings/autoresponder/delete', async (req, res) => {
+  const guild = getUserGuild(req); if (!guild) return res.redirect('/dashboard');
+  await db.execute({ sql: `DELETE FROM autoresponders WHERE guild_id = ? AND trigger = ?`, args: [guild.id, req.query.trigger] });
+  res.redirect(`/dashboard/settings?guild=${guild.id}&tab=autoresponders&success=Deleted`);
+});
+router.post('/settings/tickets/save', async (req, res) => {
+  const guild = getUserGuild(req); if (!guild) return res.redirect('/dashboard');
+  await db.execute({ sql: `INSERT INTO ticket_config (guild_id, category_id, log_channel_id) VALUES (?, ?, ?) ON CONFLICT(guild_id) DO UPDATE SET category_id = ?, log_channel_id = ?`, args: [guild.id, req.body.category_id, req.body.log_channel_id, req.body.category_id, req.body.log_channel_id] });
+  res.redirect(`/dashboard/settings?guild=${guild.id}&tab=tickets&success=Saved`);
+});
+router.post('/settings/welcome/save', async (req, res) => {
+  const guild = getUserGuild(req); if (!guild) return res.redirect('/dashboard');
+  await db.execute({ sql: `INSERT INTO welcome_config (guild_id, channel_id, message, auto_role_id) VALUES (?, ?, ?, ?) ON CONFLICT(guild_id) DO UPDATE SET channel_id = ?, message = ?, auto_role_id = ?`, args: [guild.id, req.body.channel_id, req.body.message, req.body.auto_role_id, req.body.channel_id, req.body.message, req.body.auto_role_id] });
+  res.redirect(`/dashboard/settings?guild=${guild.id}&tab=welcome&success=Saved`);
+});
+router.post('/settings/goodbye/save', async (req, res) => {
+  const guild = getUserGuild(req); if (!guild) return res.redirect('/dashboard');
+  await db.execute({ sql: `INSERT INTO goodbye_config (guild_id, channel_id, message) VALUES (?, ?, ?) ON CONFLICT(guild_id) DO UPDATE SET channel_id = ?, message = ?`, args: [guild.id, req.body.channel_id, req.body.message, req.body.channel_id, req.body.message] });
+  res.redirect(`/dashboard/settings?guild=${guild.id}&tab=goodbye&success=Saved`);
+});
+router.post('/settings/logs/save', async (req, res) => {
+  const guild = getUserGuild(req); if (!guild) return res.redirect('/dashboard');
+  await db.execute({ sql: `INSERT INTO logs_config (guild_id, msg_delete, msg_edit, member_join, member_leave, mod_action) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(guild_id) DO UPDATE SET msg_delete = ?, msg_edit = ?, member_join = ?, member_leave = ?, mod_action = ?`, args: [guild.id, req.body.msg_delete, req.body.msg_edit, req.body.member_join, req.body.member_leave, req.body.mod_action, req.body.msg_delete, req.body.msg_edit, req.body.member_join, req.body.member_leave, req.body.mod_action] });
+  res.redirect(`/dashboard/settings?guild=${guild.id}&tab=logs&success=Saved`);
+});
+router.post('/settings/moderation/save', async (req, res) => {
+  const guild = getUserGuild(req); if (!guild) return res.redirect('/dashboard');
+  await db.execute({ sql: `INSERT INTO mod_config (guild_id, warn_threshold, warn_action) VALUES (?, ?, ?) ON CONFLICT(guild_id) DO UPDATE SET warn_threshold = ?, warn_action = ?`, args: [guild.id, req.body.warn_threshold, req.body.warn_action, req.body.warn_threshold, req.body.warn_action] });
+  res.redirect(`/dashboard/settings?guild=${guild.id}&tab=moderation&success=Saved`);
+});
+
+module.exports = router;
+

@@ -1,0 +1,120 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vantor - Server Stats</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #09090b;
+            color: #a1a1aa;
+            font-family: 'Inter', sans-serif;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .serious-card { background-color: #09090b; border: 1px solid #27272a; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-red-900 selection:text-white">
+
+    <nav class="w-full h-14 flex items-center justify-between px-6 md:px-12 border-b border-white/5 bg-[#09090b]/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="flex items-center space-x-4">
+            <a href="/" class="text-base font-semibold tracking-wide text-white hover:text-gray-300">
+<img src="/assets/logo.png" alt="Vantor Logo" class="h-6 w-auto mr-2">VANTOR</a>
+            <span class="text-gray-600">/</span>
+            <a href="/dashboard" class="text-sm font-medium text-gray-400 hover:text-white">Dashboard</a>
+            <span class="text-gray-600">/</span>
+            <span class="text-sm font-medium text-gray-400">Stats</span>
+        </div>
+        <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-2 bg-white/5 py-1 px-3 rounded border border-white/10">
+                <img src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png" class="w-5 h-5 rounded-full" alt="Avatar">
+                <span class="text-sm font-medium text-gray-300"><%= user.username %></span>
+            </div>
+            <a href="/logout" class="text-sm font-medium text-red-500 hover:text-red-400 transition-colors">Salir</a>
+        </div>
+    </nav>
+
+    <main class="flex-grow flex flex-col items-center p-6 md:p-12 relative z-10">
+
+        <div class="w-full max-w-3xl serious-card rounded-xl p-8">
+            <div class="flex items-center justify-between mb-6 pb-6 border-b border-white/5">
+                <div class="flex items-center space-x-4">
+                    <div>
+                        <h1 class="text-2xl font-semibold text-white">Server Stats</h1>
+                    </div>
+                    <div class="relative inline-block">
+                        <select onchange="window.location.href='/dashboard/stats?guild=' + this.value + '&range=<%= currentRange %>'" 
+                                style="color-scheme: dark;"
+                                class="appearance-none bg-white/5 border border-white/10 text-gray-300 text-sm rounded px-4 py-2 pr-10 focus:outline-none focus:border-red-900 cursor-pointer hover:bg-white/10 transition-colors">
+                            <% if (typeof guilds !== 'undefined') { %>
+                                <% guilds.forEach(function(g) { %>
+                                    <option value="<%= g.id %>" <%= g.id === guild.id ? 'selected' : '' %> class="bg-[#09090b] text-gray-300">
+                                        <%= g.name %>
+                                    </option>
+                                <% }) %>
+                            <% } %>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+                            <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg>
+                        </div>
+                    </div>
+                </div>
+                <a href="/dashboard" class="text-sm text-gray-400 hover:text-white transition-colors">&larr; Volver</a>
+            </div>
+
+            <div class="flex gap-2 mb-8">
+                <% ['today','7d','30d'].forEach(function(r) { %>
+                    <a href="/dashboard/stats?guild=<%= guild.id %>&range=<%= r %>"
+                       class="px-4 py-2 rounded text-sm font-medium transition-colors
+                              <%= currentRange === r ? 'bg-[#8B0000] text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10' %>">
+                        <%= r === 'today' ? 'Hoy' : r === '7d' ? '7 días' : '30 días' %>
+                    </a>
+                <% }) %>
+            </div>
+
+            <!-- SOLO 3 TARJETAS (Sin Tickets) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="bg-white/5 border border-white/5 rounded-lg p-5">
+                    <p class="text-xs text-gray-500 uppercase tracking-wider">Miembros</p>
+                    <p class="text-2xl font-semibold text-white mt-2"><span id="val-members"><%= stats.memberCount %></span></p>
+                </div>
+                <div class="bg-white/5 border border-white/5 rounded-lg p-5">
+                    <p class="text-xs text-gray-500 uppercase tracking-wider">Mensajes</p>
+                    <p class="text-2xl font-semibold text-white mt-2"><span id="val-messages"><%= stats.messageCount %></span></p>
+                </div>
+                <div class="bg-white/5 border border-white/5 rounded-lg p-5">
+                    <p class="text-xs text-gray-500 uppercase tracking-wider">Autoresponders</p>
+                    <p class="text-2xl font-semibold text-white mt-2"><span id="val-autoresponders"><%= stats.autoResponders %></span></p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+        async function updateStats() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const guildId = urlParams.get('guild');
+            const range = urlParams.get('range') || '7d';
+            if (!guildId) return;
+            try {
+                const response = await fetch(`/dashboard/api/stats?guild=${guildId}&range=${range}`);
+                if (!response.ok) return;
+                const data = await response.json();
+                
+                if(document.getElementById('val-members')) document.getElementById('val-members').innerText = data.memberCount;
+                if(document.getElementById('val-messages')) document.getElementById('val-messages').innerText = data.messageCount;
+                if(document.getElementById('val-autoresponders')) document.getElementById('val-autoresponders').innerText = data.autoResponders;
+            } catch (err) {}
+        }
+        setInterval(updateStats, 5000);
+    </script>
+</body>
+</html>
+

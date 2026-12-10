@@ -1,0 +1,104 @@
+﻿const express = require("express");
+const session = require("express-session");
+const passport = require("passport");
+const DiscordStrategy = require("passport-discord").Strategy;
+const path = require("path");
+
+const app = express();
+
+// --- CONFIGURACIÓN DE LA SESIÓN ---
+app.use(session({
+  secret: "vantor-super-secret-key",
+  resave: false,
+  saveUninitialized: false,
+  cookie: { secure: false } 
+}));
+
+// --- CONFIGURACIÓN DE PASSPORT (Discord) ---
+// RECUERDA PONER AQUÍ TU CLIENT ID Y CLIENT SECRET
+const CLIENT_ID = "1578738688723128401";
+const CLIENT_SECRET = "sJ7CxJaS7U_nYLN0NKftWePjmgCFDbc_";
+const CALLBACK_URL = "http://localhost:3000/auth/callback";
+
+passport.serializeUser((user, done) => done(null, user));
+passport.deserializeUser((obj, done) => done(null, obj));
+
+passport.use(new DiscordStrategy({
+    clientID: CLIENT_ID,
+    clientSecret: CLIENT_SECRET,
+    callbackURL: CALLBACK_URL,
+    scope: ["identify", "guilds"]
+  },
+  (accessToken, refreshToken, profile, cb) => {
+    return cb(null, profile);
+  }
+));
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+// --- RUTAS ---
+app.set("view engine", "ejs");
+app.use(express.static(path.join(__dirname, "public")));
+
+// 1. Ruta principal (Landing Page / Inicio)
+
+// Middleware: attach Discord client to req
+if (typeof client !== 'undefined') {
+  app.use((req, res, next) => { req.client = client; next(); });
+}app.get("/", (req, res) => {
+  res.render("index", { botName: "Vantor | Official Bot", user: req.user });
+});
+
+// 1.5 Ruta de Documentación
+app.get("/docs", (req, res) => {
+  res.render("docs", { botName: "Vantor | Official Bot", user: req.user });
+});
+
+// 2. Ruta del Dashboard (Protegida - si no está logueado, lo manda a Discord)
+app.get("/dashboard", (req, res) => {
+  if (!req.user) {
+    return res.redirect("/auth/discord");
+  }
+  
+  // Filtramos los servidores donde el usuario es Admin (0x8) o tiene permiso de Gestionar (0x20)
+  const adminGuilds = req.user.guilds.filter(g => (g.permissions & 0x8) === 0x8 || (g.permissions & 0x20) === 0x20);
+  
+  res.render("profile", { 
+    user: req.user, 
+    guilds: adminGuilds 
+  });
+});
+
+// 3. Ruta para iniciar sesión
+app.get("/auth/discord", passport.authenticate("discord"));
+
+// 4. Ruta de callback (Vuelve de Discord)
+app.get("/auth/callback", 
+  passport.authenticate("discord", { failureRedirect: "/" }),
+  (req, res) => {
+    res.redirect("/"); // Redirige al inicio (donde ya aparecerá el botón Dashboard)
+  }
+);
+
+// 5. Ruta para cerrar sesión
+app.get("/logout", (req, res) => {
+  req.logout(() => {
+    res.redirect("/");
+  });
+});
+
+const PORT = 3000;
+// --- Dashboard Extra Routes ---
+const dashboardExtraRoutes = require('./routes/dashboard-extra');
+app.use('/dashboard', dashboardExtraRoutes);
+console.log('[Vantor] Mounted /dashboard extra routes');
+app.listen(PORT, () => {
+  console.log(`=========================================`);
+  console.log(`✅ Dashboard Web con Login de Discord.`);
+  console.log(`👉 Abre tu navegador en: http://localhost:${PORT}`);
+  console.log(`=========================================`);
+});
+
+
+

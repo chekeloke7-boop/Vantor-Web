@@ -1,0 +1,211 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vantor - Official Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+        <style>
+        body { 
+            background-color: #09090b; 
+            color: #a1a1aa; 
+            font-family: 'Inter', sans-serif;
+            /* Fondo de puntos en lugar de líneas */
+            background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 0);
+            background-size: 30px 30px;
+            background-position: -19px -19px;
+        }
+        /* Efecto de luz roja que sigue al ratón (opcional, pero muy guapo) */
+        .glow-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            background: radial-gradient(circle 300px at var(--x) var(--y), rgba(139, 0, 0, 0.15), transparent 80%);
+            z-index: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .serious-card {
+            background-color: #09090b;
+            border: 1px solid #27272a;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, transform 0.2s ease;
+        }
+        .serious-card:hover {
+            border-color: #8B0000;
+            box-shadow: 0 0 20px rgba(139, 0, 0, 0.3);
+            background-color: #0f0f11;
+            transform: translateY(-2px); /* Se levanta un poquito */
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-red-900 selection:text-white">
+    <div class="glow-cursor"></div>
+        <script>
+        document.addEventListener('mousemove', (e) => {
+            const glow = document.querySelector('.glow-cursor');
+            if (glow) {
+                glow.style.setProperty('--x', e.clientX + 'px');
+                glow.style.setProperty('--y', e.clientY + 'px');
+                glow.style.opacity = '1';
+            }
+        });
+        document.addEventListener('mouseleave', () => {
+            const glow = document.querySelector('.glow-cursor');
+            if (glow) glow.style.opacity = '0';
+        });
+    </script>
+
+    <!-- Navbar -->
+    <nav class="w-full h-14 flex items-center justify-between px-6 md:px-12 border-b border-white/5 bg-[#09090b]/80 backdrop-blur-md sticky top-0 z-50">
+        <div class="flex items-center space-x-3">
+            
+<img src="/assets/logo.png" alt="Vantor Logo" class="h-6 w-auto mr-2">
+<span class="text-base font-semibold tracking-wide text-white">VANTOR</span>
+            <span class="px-2 py-0.5 text-[10px] font-medium bg-white/5 text-gray-400 rounded-sm border border-white/10 uppercase tracking-wider">Beta</span>
+        </div>
+        <div class="flex items-center space-x-6 text-sm font-medium text-gray-400">
+            <a href="/docs" class="hover:text-white transition-colors">Documentación</a>
+            <a href="https://discord.gg/cfEuJhDYg4" target="_blank" class="hover:text-white transition-colors">Soporte</a>
+            
+            <% if (typeof user !== 'undefined' && user) { %>
+                <a href="/dashboard" class="bg-white text-black px-4 py-1.5 rounded text-sm hover:bg-gray-200 transition-colors font-medium flex items-center gap-2">
+                    <img src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png" class="w-4 h-4 rounded-full" alt="Avatar">
+                    Dashboard
+                </a>
+            <% } else { %>
+                <a href="/auth/discord" class="bg-white text-black px-4 py-1.5 rounded text-sm hover:bg-gray-200 transition-colors font-medium">
+                    Iniciar Sesión
+                </a>
+            <% } %>
+        </div>
+    </nav>
+
+    <!-- Main -->
+    <main class="flex-grow flex flex-col items-center justify-center px-6 relative z-10">
+        
+        <div class="max-w-3xl w-full text-center space-y-6 mt-24 mb-24">
+            
+<div class="mb-6 flex justify-center">
+    <img src="/assets/logo.png" alt="Vantor Logo" class="h-48 md:h-56 w-auto drop-shadow-2xl mb-4">
+</div>
+<div class="inline-flex items-center space-x-2 bg-white/5 border border-white/10 rounded-full px-3 py-1 text-xs font-medium text-gray-300 mb-4">
+                <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                <span>Sistemas operativos</span>
+            </div>
+            
+            <h1 class="text-4xl md:text-6xl font-semibold tracking-tight text-white leading-tight">
+                Infraestructura de moderación para Discord.
+            </h1>
+            
+            <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">
+                Vantor proporciona herramientas de seguridad, gestión de tickets y automatizaciones diseñadas para mantener comunidades estables y organizadas.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-6">
+                <a href="https://discord.com/oauth2/authorize?client_id=1578738688723128401&permissions=8&response_type=code&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fauth%2Fcallback&integration_type=0&scope=bot+applications.commands.permissions.update" target="_blank" class="w-full sm:w-auto bg-white hover:bg-gray-200 text-black px-6 py-2.5 rounded text-sm font-medium transition-all text-center inline-block">
+    Añadir a Discord
+</a>
+                <a href="/docs" class="w-full sm:w-auto bg-transparent border border-white/10 hover:bg-white/5 text-white px-6 py-2.5 rounded text-sm font-medium transition-all text-center">
+                    Leer Documentación
+                </a>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-24">
+            <div class="serious-card p-6 rounded-lg">
+                <h3 class="text-white font-medium mb-2">Moderación Automática</h3>
+                <p class="text-sm text-gray-500 leading-relaxed">
+                    Sistemas de advertencias, timeouts y limpieza automática para mantener el orden.
+                </p>
+            </div>
+            <div class="serious-card p-6 rounded-lg">
+                <h3 class="text-white font-medium mb-2">Soporte Técnico</h3>
+                <p class="text-sm text-gray-500 leading-relaxed">
+                    Sistema de tickets completo con paneles personalizables y control total del staff.
+                </p>
+            </div>
+            <div class="serious-card p-6 rounded-lg">
+                <h3 class="text-white font-medium mb-2">Personalización Total</h3>
+                <p class="text-sm text-gray-500 leading-relaxed">
+                    Configura la bienvenida, las reglas, los mensajes y los canales según tu comunidad.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+        <!-- Footer Profesional Serio -->
+        <!-- Footer Profesional Serio -->
+    <footer class="w-full border-t border-white/5 bg-[#09090b] pt-12 pb-6 z-10 relative mt-auto">
+        <div class="max-w-5xl mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                
+                <!-- Marca -->
+                <div class="col-span-1 md:col-span-1">
+                    
+<div class="flex items-center mb-4">
+    <img src="/assets/logo.png" alt="Vantor Logo" class="h-8 w-auto mr-3">
+    <span class="text-lg font-semibold tracking-wide text-white">VANTOR</span>
+</div>
+                    <p class="text-xs text-gray-500 leading-relaxed pr-4">
+                        Infraestructura de moderación y soporte técnico diseñada para mantener comunidades estables y organizadas.
+                    </p>
+                </div>
+
+                <!-- Producto -->
+                <div>
+                    <h4 class="text-xs font-semibold text-gray-300 uppercase tracking-wider mb-4">Producto</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="/docs" class="hover:text-white transition-colors">Documentación</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Comandos</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Changelog</a></li>
+                    </ul>
+                </div>
+
+                <!-- Recursos -->
+                <div>
+                    <h4 class="text-xs font-semibold text-gray-300 uppercase tracking-wider mb-4">Recursos</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="https://discord.gg/cfEuJhDYg4" target="_blank" class="hover:text-white transition-colors">Servidor de Soporte</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Estado del Sistema</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Guía de Inicio</a></li>
+                    </ul>
+                </div>
+
+                <!-- Legal -->
+                <div>
+                    <h4 class="text-xs font-semibold text-gray-300 uppercase tracking-wider mb-4">Legal</h4>
+                    <ul class="space-y-2 text-sm text-gray-500">
+                        <li><a href="/terms" class="hover:text-white transition-colors">Términos de Servicio</a></li>
+                        <li><a href="/privacy" class="hover:text-white transition-colors">Política de Privacidad</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Política de Cookies</a></li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="border-t border-white/5 pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-gray-600">
+                <p>&copy; 2026 Vantor | Official Bot. Todos los derechos reservados.</p>
+                <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                    <span class="flex items-center">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-2"></span> 
+                        Sistemas Operativos
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
+
+
+
+
+
+
