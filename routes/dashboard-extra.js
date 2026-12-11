@@ -4,20 +4,6 @@ const { createClient } = require('@libsql/client');
 const axios = require('axios');
 require('dotenv').config();
 
-// Middleware: Registrar actividad del usuario en Turso
-router.use(async (req, res, next) => {
-  if (req.user) {
-    try {
-      await db.execute({
-        sql: `INSERT INTO active_sessions (user_id, username, avatar, last_seen) VALUES (?, ?, ?, ?) 
-              ON CONFLICT(user_id) DO UPDATE SET last_seen = ?, username = ?, avatar = ?`,
-        args: [req.user.id, req.user.username, req.user.avatar, Date.now(), Date.now(), req.user.username, req.user.avatar]
-      });
-    } catch(e) {}
-  }
-  next();
-});
-
 ({ url: process.env.TURSO_URL, authToken: process.env.TURSO_TOKEN });
 router.use(express.urlencoded({ extended: true }));
 
@@ -316,6 +302,7 @@ router.get('/admin/logout', (req, res) => {
 });
 
 module.exports = router;
+
 
 
 

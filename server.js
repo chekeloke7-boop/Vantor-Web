@@ -36,6 +36,26 @@ passport.use(new DiscordStrategy({
 app.use(passport.initialize());
 app.use(passport.session());
 
+// ==========================================
+// RASTREO DE USUARIOS EN LÍNEA (Global)
+// ==========================================
+app.use(async (req, res, next) => {
+  if (req.user) {
+    try {
+      await webDb.execute({
+        sql: `INSERT INTO active_sessions (user_id, username, avatar, last_seen) VALUES (?, ?, ?, ?) 
+              ON CONFLICT(user_id) DO UPDATE SET last_seen = ?, username = ?, avatar = ?`,
+        args: [req.user.id, req.user.username, req.user.avatar, Date.now(), Date.now(), req.user.username, req.user.avatar]
+      });
+    } catch(e) {
+      console.error("Error guardando sesión activa:", e.message);
+    }
+  }
+  next();
+});
+// ==========================================
+
+
 // --- RUTAS ---
 app.set("view engine", "ejs");
 app.use(express.static(path.join(__dirname, "public")));
@@ -80,6 +100,7 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log(`🌐 Abre tu navegador en: http://localhost:${PORT}`);
   console.log(`=========================================`);
 });
+
 
 
 
