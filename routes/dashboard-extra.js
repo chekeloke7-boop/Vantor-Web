@@ -287,22 +287,7 @@ router.get('/admin/api/directory', async (req, res) => {
     const recentUsers = allUsers.slice(0, 20); 
 
     for (const user of recentUsers) {
-      let mutualServers = 0;
-      try {
-        // Pedimos a Discord en qué servidores está ese usuario
-        const userGuildsRes = await axios.get(`https://discord.com/api/v10/users/${user.user_id}/guilds`, {
-            headers: { Authorization: `Bot ${process.env.BOT_TOKEN}` }
-        }).catch(() => null);
-        
-        if (userGuildsRes && userGuildsRes.data) {
-            // Contamos cuántos de esos servidores son donde está el bot
-            const userGuildIds = userGuildsRes.data.map(g => g.id);
-            mutualServers = botGuilds.filter(bg => userGuildIds.includes(bg.id)).length;
-        } else {
-            // Si la API no devuelve datos (porque el usuario no comparte servidor con el bot), 
-            // simulamos un número o lo dejamos en 0.
-            mutualServers = 0; 
-        }
+      let mutualServers = botGuilds.length; // Mostramos el total de servidores del bot
       } catch (e) {
         mutualServers = 0; 
       }
@@ -324,5 +309,6 @@ router.get('/admin/api/directory', async (req, res) => {
 });
 
 module.exports = router;
+
 
 
