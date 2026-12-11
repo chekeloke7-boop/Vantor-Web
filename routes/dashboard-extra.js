@@ -73,39 +73,30 @@ router.get('/admin/api/directory', async (req, res) => {
 });
 
 // ==========================================
-// MANTENIMIENTO
+// MANTENIMIENTO (CON HORA DE FIN)
 // ==========================================
 router.get('/admin/api/maintenance', async (req, res) => {
   if (!isAdmin(req)) return res.status(401).json({ error: 'No auth' });
   try {
-    const s = await db.execute(`SELECT maintenance_mode FROM web_settings WHERE id = 1`);
-    res.json({ maintenance: s.rows[0]?.maintenance_mode === 1 });
+    const s = await db.execute(`SELECT maintenance_mode, maintenance_end FROM web_settings WHERE id = 1`);
+    res.json({ 
+        maintenance: s.rows.length > 0 && s.rows[0].maintenance_mode === 1,
+        end_time: s.rows.length > 0 ? s.rows[0].maintenance_end : null 
+    });
   } catch (e) { res.status(500).json({ error: 'DB error' }); }
 });
 
 router.post('/admin/maintenance', async (req, res) => {
-  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+  if (!isAdmin(req)) return res.status(401).json({ error: 'No auth' });
   try {
     const isActive = req.body.active ? 1 : 0;
-    // Si se activa, el fin será dentro de 2 horas (puedes cambiarlo)
+    // Si se activa, el fin será dentro de 2 horas
     const endTime = isActive ? Date.now() + (2 * 60 * 60 * 1000) : null;
     
     await db.execute({
       sql: `INSERT INTO web_settings (id, maintenance_mode, maintenance_end) VALUES (1, ?, ?) 
             ON CONFLICT(id) DO UPDATE SET maintenance_mode = ?, maintenance_end = ?`,
       args: [isActive, endTime, isActive, endTime]
-    });
-    res.json({ success: true });
-  } catch (e) { 
-    console.error("Error setting maintenance:", e);
-    res.status(500).json({ error: 'DB error' }); 
-  }
-});
-  try {
-    await db.execute({
-      sql: `INSERT INTO web_settings (id, maintenance_mode) VALUES (1, ?) 
-            ON CONFLICT(id) DO UPDATE SET maintenance_mode = ?`,
-      args: [req.body.active ? 1 : 0, req.body.active ? 1 : 0]
     });
     res.json({ success: true });
   } catch (e) { 
@@ -162,4 +153,3 @@ router.post('/admin/unban', async (req, res) => {
 });
 
 module.exports = router;
-
