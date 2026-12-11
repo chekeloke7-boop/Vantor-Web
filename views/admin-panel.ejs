@@ -46,7 +46,10 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div class="admin-card p-6 md:col-span-1">
                     <h2 class="text-sm font-semibold text-white mb-4">Usuarios Conectados</h2>
-                    <div id="active-users" class="space-y-3"></div>
+                    <div id="active-users" class="space-y-3">
+    <!-- JS llena esto -->
+    <p class="text-sm text-gray-500">Cargando...</p>
+</div>
                 </div>
                 <div class="md:col-span-2 space-y-6">
                     <div class="admin-card p-6">
@@ -120,20 +123,48 @@
         }
 
         async function fetchAdminStats() {
-            try {
-                const res = await fetch('/dashboard/admin/api/stats');
-                if (!res.ok) return;
-                const data = await res.json();
-                document.getElementById('stat-guilds').innerText = data.totalGuilds;
-                document.getElementById('stat-messages').innerText = data.totalMessages.toLocaleString();
-                document.getElementById('stat-ar').innerText = data.totalAR;
-                document.getElementById('stat-tickets').innerText = data.totalTickets;
-                
-                if(data.system) {
-                    document.getElementById('sys-memory').innerText = data.system.memory;
-                    document.getElementById('sys-uptime').innerText = data.system.uptime;
-                    document.getElementById('sys-node').innerText = data.system.nodeVersion;
-                }
+    try {
+        const res = await fetch('/dashboard/admin/api/stats');
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        // Actualizar Stats
+        document.getElementById('stat-guilds').innerText = data.totalGuilds;
+        document.getElementById('stat-messages').innerText = data.totalMessages.toLocaleString();
+        document.getElementById('stat-ar').innerText = data.totalAR;
+        document.getElementById('stat-tickets').innerText = data.totalTickets;
+        
+        // Actualizar Sistema
+        if(data.system) {
+            document.getElementById('sys-memory').innerText = data.system.memory;
+            document.getElementById('sys-uptime').innerText = data.system.uptime;
+            document.getElementById('sys-node').innerText = data.system.nodeVersion;
+        }
+
+        // Actualizar Usuarios Conectados (Dashboard)
+        const usersDiv = document.getElementById('active-users');
+        if (data.activeUsers.length === 0) {
+            usersDiv.innerHTML = '<p class="text-sm text-gray-500">No hay usuarios conectados.</p>';
+        } else {
+            usersDiv.innerHTML = data.activeUsers.map(u => `
+                <div class="flex items-center justify-between bg-white/5 p-3 rounded-lg border border-white/5">
+                    <div class="flex items-center gap-3">
+                        <div class="relative">
+                            <img src="https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png" class="w-8 h-8 rounded-full border border-white/10">
+                            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-[#0a0a0a] rounded-full"></span>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-200">${u.name}</p>
+                            <p class="text-[10px] text-gray-500 uppercase tracking-wider">Admin</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+    } catch (e) {
+        console.error("Error stats:", e);
+    }
+}
             } catch (e) {}
         }
 
@@ -209,3 +240,4 @@
     </script>
 </body>
 </html>
+
