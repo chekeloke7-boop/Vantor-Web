@@ -4,7 +4,21 @@ const { createClient } = require('@libsql/client');
 const axios = require('axios');
 require('dotenv').config();
 
-const db = createClient({ url: process.env.TURSO_URL, authToken: process.env.TURSO_TOKEN });
+// Middleware: Registrar actividad del usuario en Turso
+router.use(async (req, res, next) => {
+  if (req.user) {
+    try {
+      await db.execute({
+        sql: `INSERT INTO active_sessions (user_id, username, avatar, last_seen) VALUES (?, ?, ?, ?) 
+              ON CONFLICT(user_id) DO UPDATE SET last_seen = ?, username = ?, avatar = ?`,
+        args: [req.user.id, req.user.username, req.user.avatar, Date.now(), Date.now(), req.user.username, req.user.avatar]
+      });
+    } catch(e) {}
+  }
+  next();
+});
+
+({ url: process.env.TURSO_URL, authToken: process.env.TURSO_TOKEN });
 router.use(express.urlencoded({ extended: true }));
 
 function getUserGuild(req) {
@@ -139,6 +153,20 @@ router.post('/settings/moderation/save', async (req, res) => {
 });
 
 
+// Ruta para enviar el comando de reinicio
+router.post('/admin/restart', async (req, res) => {
+  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+  try {
+    await db.execute({
+      sql: INSERT INTO bot_commands (command, status, created_at) VALUES ('restart', 'pending', ?),
+      args: [Date.now()]
+    });
+    res.json({ success: true, message: 'Comando de reinicio enviado al bot.' });
+  } catch (e) {
+    res.status(500).json({ error: 'Error de base de datos' });
+  }
+});
+
 // ==========================================
 // ADMIN PANEL (Rutas protegidas)
 // ==========================================
@@ -204,6 +232,39 @@ router.post('/admin/login', (req, res) => {
 router.get('/admin/api/stats', async (req, res) => {
   if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
   
+  let data = { totalGuilds: 0, totalMessages: 0, totalAR: 0, totalTickets: 0, activeUsers: [] };
+
+  try {
+    const g = await db.execute(`SELECT COUNT(DISTINCT guild_id) as c FROM server_stats`);
+    data.totalGuilds = g.rows[0]?.c || 0;
+    
+    const m = await db.execute(`SELECT SUM(messages_count) as c FROM server_stats`);
+    data.totalMessages = m.rows[0]?.c || 0;
+
+    const a = await db.execute(`SELECT COUNT(*) as c FROM autoresponders`);
+    data.totalAR = a.rows[0]?.c || 0;
+
+    const t = await db.execute(`SELECT COUNT(*) as c FROM tickets WHERE status = 'open'`);
+    data.totalTickets = t.rows[0]?.c || 0;
+
+    // Leer usuarios activos (últimos 5 minutos)
+    const fiveMinsAgo = Date.now() - (5 * 60 * 1000);
+    const users = await db.execute({
+      sql: `SELECT * FROM active_sessions WHERE last_seen > ?`,
+      args: [fiveMinsAgo]
+    });
+    
+    data.activeUsers = users.rows.map(u => ({
+        name: u.username,
+        avatar: u.avatar,
+        id: u.user_id,
+        status: 'Online'
+    }));
+
+  } catch (e) { console.error(e); }
+  res.json(data);
+});
+  
   let data = {
     totalGuilds: 0,
     totalMessages: 0,
@@ -255,6 +316,8 @@ router.get('/admin/logout', (req, res) => {
 });
 
 module.exports = router;
+
+
 
 
 
