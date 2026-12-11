@@ -56,7 +56,7 @@ app.use(async (req, res, next) => {
   next();
 });
 
-// RUTA PÚBLICA PARA EL RADAR
+// --- RADAR DE MANTENIMIENTO (Para el frontend) ---
 app.get('/api/check-maintenance', async (req, res) => {
   try {
     const result = await trackerDb.execute(`SELECT maintenance_mode, maintenance_end FROM web_settings WHERE id = 1`);
@@ -69,15 +69,11 @@ app.get('/api/check-maintenance', async (req, res) => {
     res.json({ maintenance: false, end_time: null });
   }
 });
-  } catch (e) {
-    res.json({ maintenance: false });
-  }
-});
 
 // --- MIDDLEWARE DE MANTENIMIENTO ---
 app.use(async (req, res, next) => {
-  // Dejamos pasar las rutas de admin, auth, mantenimiento y estáticos
-  if (req.path.startsWith('/dashboard/admin') || req.path.startsWith('/auth') || req.path === '/maintenance' || req.path.includes('.')) {
+  // Dejamos pasar las rutas de admin, auth, mantenimiento, api y estáticos
+  if (req.path.startsWith('/dashboard/admin') || req.path.startsWith('/auth') || req.path === '/maintenance' || req.path.startsWith('/api') || req.path.includes('.')) {
     return next();
   }
   // Si es admin, puede pasar
@@ -141,5 +137,3 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`[Vantor] Live on port ${PORT}`);
 });
-
-
