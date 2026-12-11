@@ -4,18 +4,37 @@
     <meta charset="UTF-8">
     <title>Vantor - Política de Privacidad</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <style>body { background-color: #09090b; color: #a1a1aa; font-family: 'Inter', sans-serif; }</style>
+    <style>body { background-color: #09090b; color: #a1a1aa; font-family: sans-serif; padding: 2rem; }</style>
 </head>
-<body class="min-h-screen p-8">
+<body>
     <div class="max-w-3xl mx-auto">
         <a href="/" class="text-red-500 hover:text-red-400 text-sm mb-8 inline-block">&larr; Volver al Inicio</a>
-        <h1 class="text-3xl font-bold text-white mb-6">Política de Privacidad</h1>
-        <div class="space-y-4 text-sm leading-relaxed">
-            <p>Este documento establece las normas de uso de Vantor.</p>
-            <p>Al usar el bot o la web, aceptas los términos descritos aquí.</p>
-            <p class="text-gray-500 italic mt-8">Documento en construcción. Última actualización: 11/12/2026</p>
+        <h1 class="text-4xl font-bold text-white mb-2">Política de Privacidad</h1>
+        <p class="text-sm text-gray-500 mb-10">Última actualización: 11 de Diciembre de 2026</p>
+        <div class="space-y-6 text-sm leading-relaxed border-t border-white/10 pt-8">
+            <h2 class="text-xl font-semibold text-white mb-3">1. Información que Recopilamos</h2>
+            <p>Para que Vantor funcione como un bot profesional y su Dashboard sea operativo, recopilamos la siguiente información:</p>
+            <ul class="list-disc ml-6 mt-2 mb-4">
+                <li><strong>Datos de Discord (OAuth2):</strong> Al iniciar sesión en la web, obtenemos tu ID de usuario, nombre de usuario, avatar y la lista de servidores donde tienes permisos de administrador.</li>
+                <li><strong>Datos del Servidor:</strong> IDs de los servidores, canales, roles, y configuraciones realizadas (tickets, autoresponders, bienvenidas).</li>
+                <li><strong>Registros de Uso:</strong> Contadores de mensajes anonimizados y registros de auditoría (logs) para el correcto funcionamiento del bot.</li>
+            </ul>
+
+            <h2 class="text-xl font-semibold text-white mb-3">2. Cómo Utilizamos tu Información</h2>
+            <p>Los datos recopilados se utilizan exclusivamente para:</p>
+            <ul class="list-disc ml-6 mt-2 mb-4">
+                <li>Permitirte acceder a tu Dashboard y gestionar tus servidores.</li>
+                <li>Hacer que los sistemas de moderación, bienvenidas y tickets funcionen correctamente.</li>
+                <li>Mantener un registro de estadísticas globales (número de servidores, mensajes totales).</li>
+            </ul>
+
+            <h2 class="text-xl font-semibold text-white mb-3">3. Almacenamiento de Datos</h2>
+            <p>Tus datos se almacenan de forma segura utilizando <strong>Turso (SQLite)</strong>, una base de datos distribuida. No vendemos, alquilamos ni compartimos tus datos con terceros con fines publicitarios.</p>
+
+            <h2 class="text-xl font-semibold text-white mb-3">4. Tus Derechos</h2>
+            <p>Tienes derecho a solicitar la eliminación de tus datos. Puedes hacerlo expulsando a Vantor de tu servidor (lo que elimina la configuración de ese servidor) o contactando a nuestro equipo de soporte para eliminar tu cuenta de la web.</p>
         </div>
+        <div class="mt-16 pt-8 border-t border-white/10 text-xs text-gray-600 text-center">&copy; 2026 Vantor | Official Bot. Todos los derechos reservados.</div>
     </div>
 </body>
 </html>
