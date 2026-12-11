@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Vantor - Admin Console</title>
@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body { background-color: #050505; color: #a1a1aa; font-family: 'Inter', sans-serif; }
-        .Admin-card { background-color: #0a0a0a; border: 1px solid #1f1f22; border-radius: 12px; }
+        .admin-card { background-color: #0a0a0a; border: 1px solid #1f1f22; border-radius: 12px; }
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; align-items: center; justify-content: center; }
     </style>
 </head>
@@ -23,45 +23,45 @@
                 </h1>
                 <p class="text-sm text-gray-500 mt-1">Global monitoring and infrastructure control</p>
             </div>
-            <a href="/Dashboard/Admin/logout" class="mt-4 md:mt-0 flex items-center gap-2 text-sm text-red-500 hover:text-red-400 font-medium bg-red-500/10 px-4 py-2 rounded-lg border border-red-500/20 transition-all">
+            <a href="/dashboard/admin/logout" class="mt-4 md:mt-0 flex items-center gap-2 text-sm text-red-500 hover:text-red-400 font-medium bg-red-500/10 px-4 py-2 rounded-lg border border-red-500/20 transition-all">
                 Logout
             </a>
         </div>
 
         <!-- Tabs Navigation -->
         <div class="flex space-x-1 mb-6 bg-white/5 p-1 rounded-lg w-fit">
-            <button onclick="switchTab('Dashboard')" id="tab-Dashboard" class="px-4 py-2 rounded-md text-sm font-medium text-white bg-[#8B0000] transition-colors">Dashboard</button>
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-4 py-2 rounded-md text-sm font-medium text-white bg-[#8B0000] transition-colors">Dashboard</button>
             <button onclick="switchTab('users')" id="tab-users" class="px-4 py-2 rounded-md text-sm font-medium text-gray-400 hover:text-white transition-colors">User Management</button>
             <button onclick="switchTab('directory')" id="tab-directory" class="px-4 py-2 rounded-md text-sm font-medium text-gray-400 hover:text-white transition-colors">Global Directory</button>
         </div>
 
-        <!-- VISTA 1: Dashboard -->
-        <div id="view-Dashboard">
+        <!-- VISTA 1: DASHBOARD -->
+        <div id="view-dashboard">
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-                <div class="Admin-card p-5"><h3 class="text-xs font-semibold text-gray-500 uppercase">Servers</h3><p id="stat-guilds" class="text-3xl font-bold text-white mt-3">0</p></div>
-                <div class="Admin-card p-5"><h3 class="text-xs font-semibold text-gray-500 uppercase">Messages</h3><p id="stat-messages" class="text-3xl font-bold text-white mt-3">0</p></div>
-                <div class="Admin-card p-5"><h3 class="text-xs font-semibold text-gray-500 uppercase">Autoresponders</h3><p id="stat-ar" class="text-3xl font-bold text-white mt-3">0</p></div>
-                <div class="Admin-card p-5"><h3 class="text-xs font-semibold text-gray-500 uppercase">Tickets</h3><p id="stat-Tickets" class="text-3xl font-bold text-white mt-3">0</p></div>
+                <div class="admin-card p-5"><h3 class="text-xs font-semibold text-gray-500 uppercase">Servers</h3><p id="stat-guilds" class="text-3xl font-bold text-white mt-3">0</p></div>
+                <div class="admin-card p-5"><h3 class="text-xs font-semibold text-gray-500 uppercase">Messages</h3><p id="stat-messages" class="text-3xl font-bold text-white mt-3">0</p></div>
+                <div class="admin-card p-5"><h3 class="text-xs font-semibold text-gray-500 uppercase">Autoresponders</h3><p id="stat-ar" class="text-3xl font-bold text-white mt-3">0</p></div>
+                <div class="admin-card p-5"><h3 class="text-xs font-semibold text-gray-500 uppercase">Tickets</h3><p id="stat-tickets" class="text-3xl font-bold text-white mt-3">0</p></div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="Admin-card p-6 md:col-span-1">
+                <div class="admin-card p-6 md:col-span-1">
                     <h2 class="text-sm font-semibold text-white mb-4">Online Users</h2>
                     <div id="active-users" class="space-y-3">
                         <p class="text-sm text-gray-500">Loading...</p>
                     </div>
                 </div>
                 <div class="md:col-span-2 space-y-6">
-                    <div class="Admin-card p-6">
+                    <div class="admin-card p-6">
                         <h2 class="text-sm font-semibold text-white mb-4">Global Actions</h2>
                         <button onclick="executeRestart()" class="bg-[#8B0000] hover:bg-red-800 text-white px-5 py-2.5 rounded-lg text-sm font-medium mr-3">Restart Bot</button>
                         <button onclick="toggleMaintenance()" id="btn-maint" class="bg-white/5 hover:bg-white/10 border border-white/10 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors">Enable Maintenance</button>
                     </div>
-                    <div class="Admin-card p-6">
+                    <div class="admin-card p-6">
                         <h2 class="text-sm font-semibold text-white mb-4">Server Status</h2>
                         <div class="grid grid-cols-3 gap-4">
                             <div><p class="text-xs text-gray-500">RAM Memory</p><p id="sys-memory" class="text-lg font-medium text-white">--</p></div>
-                            <div><p class="text-xs text-gray-500">Uptime</p><p id="sys-uptime" class="text-lg font-medium text-white">Loading...</p></div>
+                            <div><p class="text-xs text-gray-500">Uptime</p><p id="sys-uptime" class="text-lg font-medium text-white">--</p></div>
                             <div><p class="text-xs text-gray-500">Node.js</p><p id="sys-node" class="text-lg font-medium text-white">--</p></div>
                         </div>
                     </div>
@@ -69,9 +69,9 @@
             </div>
         </div>
 
-        <!-- VISTA 2: User Management -->
+        <!-- VISTA 2: GESTIÓN DE USUARIOS -->
         <div id="view-users" style="display: none;">
-            <div class="Admin-card overflow-hidden">
+            <div class="admin-card overflow-hidden">
                 <div class="p-4 border-b border-white/5 flex justify-between items-center">
                     <h2 class="text-sm font-semibold text-white">User Directory</h2>
                     <input type="text" id="search-user" placeholder="Search..." class="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none">
@@ -81,7 +81,7 @@
                         <tr>
                             <th class="px-6 py-3">User</th>
                             <th class="px-6 py-3">ID</th>
-                            <th class="px-6 py-3">Última Conexión</th>
+                            <th class="px-6 py-3">Last Connection</th>
                             <th class="px-6 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
@@ -91,19 +91,19 @@
             </div>
         </div>
 
-        <!-- VISTA 3: Global Directory -->
+        <!-- VISTA 3: DIRECTORIO GLOBAL -->
         <div id="view-directory" style="display: none;">
-            <div class="Admin-card overflow-hidden">
+            <div class="admin-card overflow-hidden">
                 <div class="p-4 border-b border-white/5 flex justify-between items-center">
-                    <h2 class="text-sm font-semibold text-white">Global Directory (Users y Servers)</h2>
-                    <input type="text" id="search-directory" placeholder="Buscar Users..." class="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none">
+                    <h2 class="text-sm font-semibold text-white">Global Directory (Users & Servers)</h2>
+                    <input type="text" id="search-directory" placeholder="Search users..." class="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none">
                 </div>
                 <table class="w-full text-left text-sm">
                     <thead class="bg-white/5 text-gray-500 text-xs uppercase">
                         <tr>
                             <th class="px-6 py-3">User</th>
                             <th class="px-6 py-3">ID</th>
-                            <th class="px-6 py-3">Servers en Común</th>
+                            <th class="px-6 py-3">Mutual Servers</th>
                             <th class="px-6 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
@@ -128,11 +128,11 @@
                 </div>
                 <button onclick="unbanUser()" class="w-full mt-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium py-2 rounded-lg transition-colors flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Desbanear User
+                    Unban User
                 </button>
                 <button onclick="banUser()" class="w-full mt-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium py-2 rounded-lg transition-colors flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
-                    Banear User (Global)
+                    Ban User (Global)
                 </button>
             </div>
         </div>
@@ -144,11 +144,11 @@
         let selectedUserId = null;
 
         function switchTab(tab) {
-            document.getElementById('view-Dashboard').style.display = tab === 'Dashboard' ? 'block' : 'none';
+            document.getElementById('view-dashboard').style.display = tab === 'dashboard' ? 'block' : 'none';
             document.getElementById('view-users').style.display = tab === 'users' ? 'block' : 'none';
             document.getElementById('view-directory').style.display = tab === 'directory' ? 'block' : 'none';
             
-            document.getElementById('tab-Dashboard').className = tab === 'Dashboard' ? 'px-4 py-2 rounded-md text-sm font-medium text-white bg-[#8B0000]' : 'px-4 py-2 rounded-md text-sm font-medium text-gray-400 hover:text-white';
+            document.getElementById('tab-dashboard').className = tab === 'dashboard' ? 'px-4 py-2 rounded-md text-sm font-medium text-white bg-[#8B0000]' : 'px-4 py-2 rounded-md text-sm font-medium text-gray-400 hover:text-white';
             document.getElementById('tab-users').className = tab === 'users' ? 'px-4 py-2 rounded-md text-sm font-medium text-white bg-[#8B0000]' : 'px-4 py-2 rounded-md text-sm font-medium text-gray-400 hover:text-white';
             document.getElementById('tab-directory').className = tab === 'directory' ? 'px-4 py-2 rounded-md text-sm font-medium text-white bg-[#8B0000]' : 'px-4 py-2 rounded-md text-sm font-medium text-gray-400 hover:text-white';
 
@@ -158,24 +158,24 @@
 
         async function fetchAdminStats() {
             try {
-                const res = await fetch('/Dashboard/Admin/api/stats');
+                const res = await fetch('/dashboard/admin/api/stats');
                 if (!res.ok) throw new Error('API error');
                 const data = await res.json();
                 
                 document.getElementById('stat-guilds').innerText = data.totalGuilds;
                 document.getElementById('stat-messages').innerText = data.totalMessages.toLocaleString();
                 document.getElementById('stat-ar').innerText = data.totalAR;
-                document.getElementById('stat-Tickets').innerText = data.totalTickets;
+                document.getElementById('stat-tickets').innerText = data.totalTickets;
                 
                 if(data.system) {
                     document.getElementById('sys-memory').innerText = data.system.memory;
-                    document.getElementById('sys-Uptime').innerText = data.system.Uptime;
+                    document.getElementById('sys-uptime').innerText = data.system.uptime || 'Active';
                     document.getElementById('sys-node').innerText = data.system.nodeVersion;
                 }
 
                 const usersDiv = document.getElementById('active-users');
                 if (data.activeUsers.length === 0) {
-                    usersDiv.innerHTML = '<p class="text-sm text-gray-500">No hay Users activos.</p>';
+                    usersDiv.innerHTML = '<p class="text-sm text-gray-500">No active users.</p>';
                 } else {
                     usersDiv.innerHTML = data.activeUsers.map(u => `
                         <div class="flex items-center justify-between bg-white/5 p-3 rounded-lg border border-white/5">
@@ -197,9 +197,45 @@
             }
         }
 
+        async function checkMaintenance() {
+            try {
+                const res = await fetch('/dashboard/admin/api/maintenance');
+                if (!res.ok) return;
+                const data = await res.json();
+                const btn = document.getElementById('btn-maint');
+                if (!btn) return;
+                
+                if (data.maintenance) {
+                    btn.innerText = 'Disable Maintenance';
+                    btn.classList.add('bg-red-900/40', 'border-red-900/50');
+                    btn.classList.remove('bg-white/5');
+                } else {
+                    btn.innerText = 'Enable Maintenance';
+                    btn.classList.remove('bg-red-900/40', 'border-red-900/50');
+                    btn.classList.add('bg-white/5');
+                }
+            } catch(e) {}
+        }
+
+        async function toggleMaintenance() {
+            if(!confirm('Are you sure you want to change the maintenance mode?')) return;
+            try {
+                const res = await fetch('/dashboard/admin/api/maintenance');
+                const data = await res.json();
+                const newState = !data.maintenance;
+                
+                await fetch('/dashboard/admin/maintenance', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ active: newState })
+                });
+                checkMaintenance();
+            } catch(e) { alert('Error changing maintenance mode'); }
+        }
+
         async function fetchAllUsers() {
             try {
-                const res = await fetch('/Dashboard/Admin/api/users');
+                const res = await fetch('/dashboard/admin/api/users');
                 const data = await res.json();
                 allUsers = data;
                 renderUsers(data);
@@ -209,7 +245,7 @@
         function renderUsers(users) {
             const tbody = document.getElementById('users-table-body');
             if(users.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No hay Users.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No users.</td></tr>';
                 return;
             }
             tbody.innerHTML = users.map(u => `
@@ -232,20 +268,20 @@
             tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">Loading directory...</td></tr>';
             
             try {
-                const res = await fetch('/Dashboard/Admin/api/directory');
-                if (!res.ok) throw new Error('Error al cargar');
+                const res = await fetch('/dashboard/admin/api/directory');
+                if (!res.ok) throw new Error('Error');
                 const data = await res.json();
                 directoryUsers = data;
                 renderDirectory(data);
             } catch(e) {
-                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-red-500">Error loading directory. Check console or server.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-red-500">Error loading directory.</td></tr>';
             }
         }
 
         function renderDirectory(users) {
             const tbody = document.getElementById('directory-table-body');
             if(users.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No hay Users en el directorio.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No users in directory.</td></tr>';
                 return;
             }
             tbody.innerHTML = users.map(u => `
@@ -255,7 +291,7 @@
                         <span class="font-medium text-white">${u.username}</span>
                     </td>
                     <td class="px-6 py-4 text-gray-500 font-mono text-xs">${u.id}</td>
-                    <td class="px-6 py-4 text-blue-400 font-medium">${u.mutual_servers} Servers</td>
+                    <td class="px-6 py-4 text-blue-400 font-medium">${u.mutual_servers} servers</td>
                     <td class="px-6 py-4 text-right">
                         <button onclick="openProfile('${u.id}')" class="text-xs text-[#8B0000] hover:text-red-400 font-medium bg-red-500/10 px-3 py-1 rounded">View Profile</button>
                     </td>
@@ -268,8 +304,8 @@
             const user = allUsers.find(u => u.user_id === userId) || directoryUsers.find(u => u.id === userId);
             if(!user) return;
             
-            const avatar = user.avatar || user.user_avatar;
-            const name = user.username || user.user_name;
+            const avatar = user.avatar;
+            const name = user.username;
             const id = user.user_id || user.id;
             const lastSeen = user.last_seen;
 
@@ -285,35 +321,29 @@
         async function executeRestart() {
             if(!confirm('Restart the bot?')) return;
             try {
-                await fetch('/Dashboard/Admin/restart', { method: 'POST' });
+                await fetch('/dashboard/admin/restart', { method: 'POST' });
                 alert('Signal sent.');
             } catch(e) {}
         }
 
         async function banUser() {
             if (!selectedUserId) return;
-            if (!confirm('¿Estás seguro de que quieres banear a este User en TODOS los Servers?')) return;
-
+            if (!confirm('Are you sure you want to ban this user on ALL servers?')) return;
             try {
-                const res = await fetch('/Dashboard/Admin/ban', {
+                const res = await fetch('/dashboard/admin/ban', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ guild_id: 'global', user_id: selectedUserId })
                 });
-                
-                if (res.ok) {
-                    alert('✅ Ban order sent.');
-                    closeModal();
-                } else {
-                    alert('❌ Error sending.');
-                }
+                if (res.ok) { alert('✅ Ban order sent.'); closeModal(); } 
+                else { alert('❌ Error sending.'); }
             } catch (e) { alert('Connection error.'); }
         }
 
         async function unbanUser() {
             if (!selectedUserId) return;
             try {
-                const res = await fetch('/Dashboard/Admin/unban', {
+                const res = await fetch('/dashboard/admin/unban', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ guild_id: 'global', user_id: selectedUserId })
@@ -334,13 +364,14 @@
         });
 
         setInterval(() => {
-            if(document.getElementById('view-Dashboard').style.display !== 'none') fetchAdminStats(); checkMaintenance(); checkMaintenance();
+            if(document.getElementById('view-dashboard').style.display !== 'none') {
+                fetchAdminStats();
+                checkMaintenance();
+            }
         }, 3000);
         
-        fetchAdminStats(); checkMaintenance(); checkMaintenance();
+        fetchAdminStats();
+        checkMaintenance();
     </script>
 </body>
 </html>
-
-
-
