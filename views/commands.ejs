@@ -1,0 +1,43 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vantor - Commands</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>body { background-color: #09090b; color: #a1a1aa; font-family: sans-serif; padding: 2rem; }</style>
+</head>
+<body>
+    <div class="max-w-4xl mx-auto">
+        <a href="/" class="text-red-500 hover:text-red-400 text-sm mb-8 inline-block">&larr; Back to Home</a>
+        <h1 class="text-4xl font-bold text-white mb-2">Commands Directory</h1>
+        <p class="text-sm text-gray-500 mb-10">Complete list of Vantor's slash commands.</p>
+        
+        <div class="space-y-8">
+            <div>
+                <h2 class="text-xl font-semibold text-white mb-4 border-b border-white/10 pb-2">Moderation</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/ban</code><p class="text-sm mt-1">Permanently bans a user.</p></div>
+                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/kick</code><p class="text-sm mt-1">Kicks a user from the server.</p></div>
+                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/clear</code><p class="text-sm mt-1">Deletes recent messages.</p></div>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-semibold text-white mb-4 border-b border-white/10 pb-2">Configuration</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/autoresponder</code><p class="text-sm mt-1">Manages automatic replies.</p></div>
+                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/setup-reglas</code><p class="text-sm mt-1">Creates a rules panel.</p></div>
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-semibold text-white mb-4 border-b border-white/10 pb-2">Support</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/ticket setup</code><p class="text-sm mt-1">Deploys the support panel.</p></div>
+                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/ticket close</code><p class="text-sm mt-1">Closes the current ticket.</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
