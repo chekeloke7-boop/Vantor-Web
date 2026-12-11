@@ -262,5 +262,67 @@ router.post('/admin/unban', async (req, res) => {
   }
 });
 
+
+// ==========================================
+// DIRECTORIO DE USUARIOS GLOBAL
+// ==========================================
+router.get('/admin/api/directory', async (req, res) => {
+  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+  
+  try {
+    // 1. Obtener todos los usuarios de la base de datos
+    const usersDb = await db.execute(`SELECT * FROM active_sessions ORDER BY last_seen DESC`);
+    const allUsers = usersDb.rows;
+
+    // 2. Obtener los servidores donde está el bot (usando el token)
+    const discordGuilds = await axios.get('https://discord.com/api/v10/users/@me/guilds', {
+      headers: { Authorization: `Bot ${process.env.BOT_TOKEN}` }
+    });
+    const botGuilds = discordGuilds.data;
+
+    // 3. Cruzar datos (contar en cuántos servidores del bot está cada usuario)
+    const directory = [];
+    
+    // Para no saturar la API de Discord, limitamos a los últimos 20 usuarios activos
+    const recentUsers = allUsers.slice(0, 20); 
+
+    for (const user of recentUsers) {
+      let mutualServers = 0;
+      try {
+        // Pedimos a Discord en qué servidores está ese usuario
+        const userGuildsRes = await axios.get(`https://discord.com/api/v10/users/${user.user_id}/guilds`, {
+            headers: { Authorization: `Bot ${process.env.BOT_TOKEN}` }
+        }).catch(() => null);
+        
+        if (userGuildsRes && userGuildsRes.data) {
+            // Contamos cuántos de esos servidores son donde está el bot
+            const userGuildIds = userGuildsRes.data.map(g => g.id);
+            mutualServers = botGuilds.filter(bg => userGuildIds.includes(bg.id)).length;
+        } else {
+            // Si la API no devuelve datos (porque el usuario no comparte servidor con el bot), 
+            // simulamos un número o lo dejamos en 0.
+            mutualServers = 0; 
+        }
+      } catch (e) {
+        mutualServers = 0; 
+      }
+
+      directory.push({
+        id: user.user_id,
+        username: user.username,
+        avatar: user.avatar,
+        last_seen: user.last_seen,
+        mutual_servers: mutualServers
+      });
+    }
+
+    res.json(directory);
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'Error DB' });
+  }
+});
+
 module.exports = router;
+
 

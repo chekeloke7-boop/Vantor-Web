@@ -32,6 +32,7 @@
         <div class="flex space-x-1 mb-6 bg-white/5 p-1 rounded-lg w-fit">
             <button onclick="switchTab('dashboard')" id="tab-dashboard" class="px-4 py-2 rounded-md text-sm font-medium text-white bg-[#8B0000] transition-colors">Dashboard</button>
             <button onclick="switchTab('users')" id="tab-users" class="px-4 py-2 rounded-md text-sm font-medium text-gray-400 hover:text-white transition-colors">Gestión de Usuarios</button>
+            <button onclick="switchTab('directory')" id="tab-directory" class="px-4 py-2 rounded-md text-sm font-medium text-gray-400 hover:text-white transition-colors">Directorio Global</button>
         </div>
 
         <!-- VISTA 1: DASHBOARD -->
@@ -90,7 +91,29 @@
         </div>
     </div>
 
-    <!-- Modal de Perfil -->
+    <!-- VISTA 3: DIRECTORIO GLOBAL -->
+        <div id="view-directory" style="display: none;">
+            <div class="admin-card overflow-hidden">
+                <div class="p-4 border-b border-white/5 flex justify-between items-center">
+                    <h2 class="text-sm font-semibold text-white">Directorio de Usuarios Global</h2>
+                    <input type="text" id="search-directory" placeholder="Buscar usuarios..." class="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none">
+                </div>
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-white/5 text-gray-500 text-xs uppercase">
+                        <tr>
+                            <th class="px-6 py-3">Usuario</th>
+                            <th class="px-6 py-3">ID</th>
+                            <th class="px-6 py-3">Servidores en Común</th>
+                            <th class="px-6 py-3 text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="directory-table-body" class="divide-y divide-white/5">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Modal de Perfil -->
     <div id="user-modal" class="modal">
         <div class="bg-[#0a0a0a] border border-white/10 rounded-xl w-96 p-6 relative">
             <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-500 hover:text-white">&times;</button>
@@ -126,6 +149,7 @@
             document.getElementById('tab-users').className = tab === 'users' ? 'px-4 py-2 rounded-md text-sm font-medium text-white bg-[#8B0000]' : 'px-4 py-2 rounded-md text-sm font-medium text-gray-400 hover:text-white';
 
             if (tab === 'users') fetchAllUsers();
+            if (tab === 'directory') fetchDirectory();
         }
 
         async function fetchAdminStats() {
@@ -248,6 +272,36 @@
             } catch (e) { alert('Error de conexión.'); }
         }
 
+        async function fetchDirectory() {
+            try {
+                const res = await fetch('/dashboard/admin/api/directory');
+                const data = await res.json();
+                renderDirectory(data);
+            } catch(e) {}
+        }
+
+        function renderDirectory(users) {
+            const tbody = document.getElementById('directory-table-body');
+            if(users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No hay usuarios registrados en el directorio.</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = users.map(u => `
+                <tr class="hover:bg-white/5 transition-colors">
+                    <td class="px-6 py-4 flex items-center gap-3">
+                        <img src="https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png" class="w-8 h-8 rounded-full">
+                        <span class="font-medium text-white">${u.username}</span>
+                    </td>
+                    <td class="px-6 py-4 text-gray-500 font-mono text-xs">${u.id}</td>
+                    <td class="px-6 py-4 text-blue-400 font-medium">${u.mutual_servers} servidores</td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="openProfile('${u.id}')" class="text-xs text-[#8B0000] hover:text-red-400 font-medium bg-red-500/10 px-3 py-1 rounded">Ver Perfil</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
         async function executeRestart() {
             if(!confirm('¿Reiniciar el bot?')) return;
             try {
@@ -269,5 +323,6 @@
     </script>
 </body>
 </html>
+
 
 
