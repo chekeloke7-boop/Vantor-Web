@@ -170,7 +170,20 @@
 
         </main>
     </div>
+<!-- RADAR DE MANTENIMIENTO (Tiempo Real) -->
+<script>
+    setInterval(async () => {
+        try {
+            const res = await fetch('/api/check-maintenance');
+            const data = await res.json();
+            if (data.maintenance) {
+                window.location.href = '/maintenance';
+            }
+        } catch (e) {}
+    }, 3000); // Revisa cada 3 segundos
+</script>
 </body>
 </html>
+
 
 
