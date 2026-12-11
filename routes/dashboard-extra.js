@@ -152,56 +152,37 @@ router.post('/admin/login', (req, res) => {
 
 router.get('/admin/api/stats', async (req, res) => {
   if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
-  
-  let data = { 
-    totalGuilds: 0, totalMessages: 0, totalAR: 0, totalTickets: 0, activeUsers: [],
-    system: {
-      memory: (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2) + ' MB',
-      uptime: (process.uptime() / 3600).toFixed(2) + ' hrs',
-      nodeVersion: process.version
-    }
-  };
-
+  let data = { totalGuilds: 0, totalMessages: 0, totalAR: 0, totalTickets: 0, activeUsers: [], system: { memory: (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2) + ' MB', uptime: (process.uptime() / 3600).toFixed(2) + ' hrs', nodeVersion: process.version } };
   try {
-    const g = await db.execute(`SELECT COUNT(DISTINCT guild_id) as c FROM server_stats`);
-    data.totalGuilds = g.rows[0]?.c || 0;
-    const m = await db.execute(`SELECT SUM(messages_count) as c FROM server_stats`);
-    data.totalMessages = m.rows[0]?.c || 0;
-    const a = await db.execute(`SELECT COUNT(*) as c FROM autoresponders`);
-    data.totalAR = a.rows[0]?.c || 0;
-    const t = await db.execute(`SELECT COUNT(*) as c FROM tickets WHERE status = 'open'`);
-    data.totalTickets = t.rows[0]?.c || 0;
-
+    const g = await db.execute(`SELECT COUNT(DISTINCT guild_id) as c FROM server_stats`); data.totalGuilds = g.rows[0]?.c || 0;
+    const m = await db.execute(`SELECT SUM(messages_count) as c FROM server_stats`); data.totalMessages = m.rows[0]?.c || 0;
+    const a = await db.execute(`SELECT COUNT(*) as c FROM autoresponders`); data.totalAR = a.rows[0]?.c || 0;
+    const t = await db.execute(`SELECT COUNT(*) as c FROM tickets WHERE status = 'open'`); data.totalTickets = t.rows[0]?.c || 0;
     const fiveMinsAgo = Date.now() - (5 * 60 * 1000);
     const users = await db.execute({ sql: `SELECT * FROM active_sessions WHERE last_seen > ?`, args: [fiveMinsAgo] });
-    
     data.activeUsers = users.rows.map(u => ({ name: u.username, avatar: u.avatar, id: u.user_id, status: 'Online' }));
-    if (data.activeUsers.length === 0 && req.user) {
-        data.activeUsers.push({ name: req.user.username, avatar: req.user.avatar, id: req.user.id, status: 'Online' });
-    }
+    if (data.activeUsers.length === 0 && req.user) { data.activeUsers.push({ name: req.user.username, avatar: req.user.avatar, id: req.user.id, status: 'Online' }); }
   } catch (e) { console.error(e); }
   res.json(data);
 });
 
 router.get('/admin/api/users', async (req, res) => {
   if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
-  try {
-    const users = await db.execute(`SELECT * FROM active_sessions ORDER BY last_seen DESC`);
-    res.json(users.rows);
-  } catch (e) {
-    res.status(500).json({ error: 'DB error' });
-  }
+  try { const users = await db.execute(`SELECT * FROM active_sessions ORDER BY last_seen DESC`); res.json(users.rows); } catch (e) { res.status(500).json({ error: 'DB error' }); }
 });
 
-router.get('/admin/api/users/:id', async (req, res) => {
+router.get('/admin/api/directory', async (req, res) => {
   if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
   try {
-    const user = await db.execute({ sql: `SELECT * FROM active_sessions WHERE user_id = ?`, args: [req.params.id] });
-    if (user.rows.length === 0) return res.status(404).json({ error: 'Not found' });
-    res.json(user.rows[0]);
-  } catch (e) {
-    res.status(500).json({ error: 'DB error' });
-  }
+    const usersDb = await db.execute(`SELECT * FROM active_sessions ORDER BY last_seen DESC`);
+    const allUsers = usersDb.rows;
+    const discordGuilds = await axios.get('https://discord.com/api/v10/users/@me/guilds', { headers: { Authorization: `Bot ${process.env.BOT_TOKEN}` } });
+    const botGuilds = discordGuilds.data;
+    const directory = allUsers.map(user => ({
+        id: user.user_id, username: user.username, avatar: user.avatar, last_seen: user.last_seen, mutual_servers: botGuilds.length
+    }));
+    res.json(directory);
+  } catch (e) { console.error(e); res.status(500).json({ error: 'Error DB' }); }
 });
 
 router.get('/admin/panel', (req, res) => {
@@ -216,99 +197,21 @@ router.get('/admin/logout', (req, res) => {
 
 router.post('/admin/restart', async (req, res) => {
   if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
-  try {
-    await db.execute({
-      sql: `INSERT INTO bot_commands (command, status, created_at) VALUES ('restart', 'pending', ?)`,
-      args: [Date.now()]
-    });
-    res.json({ success: true, message: 'Comando de reinicio enviado al bot.' });
-  } catch (e) {
-    res.status(500).json({ error: 'Error de base de datos' });
-  }
+  try { await db.execute({ sql: `INSERT INTO bot_commands (command, status, created_at) VALUES ('restart', 'pending', ?)`, args: [Date.now()] }); res.json({ success: true }); } catch (e) { res.status(500).json({ error: 'Error DB' }); }
 });
 
 router.post('/admin/ban', async (req, res) => {
   if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
   const { guild_id, user_id } = req.body;
   if (!guild_id || !user_id) return res.status(400).json({ error: 'Faltan datos' });
-
-  try {
-    await db.execute({
-      sql: `INSERT INTO mod_actions (guild_id, user_id, action, reason, status, created_at) 
-            VALUES (?, ?, 'ban', 'Baneado desde el Panel de Admin', 'pending', ?)`,
-      args: [guild_id, user_id, Date.now()]
-    });
-    res.json({ success: true });
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: 'Error DB' });
-  }
+  try { await db.execute({ sql: `INSERT INTO mod_actions (guild_id, user_id, action, reason, status, created_at) VALUES (?, ?, 'ban', 'Baneado desde el Panel de Admin', 'pending', ?)`, args: [guild_id, user_id, Date.now()] }); res.json({ success: true }); } catch (e) { res.status(500).json({ error: 'Error DB' }); }
 });
 
 router.post('/admin/unban', async (req, res) => {
   if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
   const { guild_id, user_id } = req.body;
   if (!guild_id || !user_id) return res.status(400).json({ error: 'Faltan datos' });
-
-  try {
-    await db.execute({
-      sql: `INSERT INTO mod_actions (guild_id, user_id, action, reason, status, created_at) 
-            VALUES (?, ?, 'unban', 'Desbaneado desde el Panel de Admin', 'pending', ?)`,
-      args: [guild_id, user_id, Date.now()]
-    });
-    res.json({ success: true });
-  } catch (e) {
-    res.status(500).json({ error: 'Error DB' });
-  }
-});
-
-
-// ==========================================
-// DIRECTORIO DE USUARIOS GLOBAL
-// ==========================================
-router.get('/admin/api/directory', async (req, res) => {
-  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
-  
-  try {
-    // 1. Obtener todos los usuarios de la base de datos
-    const usersDb = await db.execute(`SELECT * FROM active_sessions ORDER BY last_seen DESC`);
-    const allUsers = usersDb.rows;
-
-    // 2. Obtener los servidores donde está el bot (usando el token)
-    const discordGuilds = await axios.get('https://discord.com/api/v10/users/@me/guilds', {
-      headers: { Authorization: `Bot ${process.env.BOT_TOKEN}` }
-    });
-    const botGuilds = discordGuilds.data;
-
-    // 3. Cruzar datos (contar en cuántos servidores del bot está cada usuario)
-    const directory = [];
-    
-    // Para no saturar la API de Discord, limitamos a los últimos 20 usuarios activos
-    const recentUsers = allUsers.slice(0, 20); 
-
-    for (const user of recentUsers) {
-      let mutualServers = botGuilds.length; // Mostramos el total de servidores del bot
-      } catch (e) {
-        mutualServers = 0; 
-      }
-
-      directory.push({
-        id: user.user_id,
-        username: user.username,
-        avatar: user.avatar,
-        last_seen: user.last_seen,
-        mutual_servers: mutualServers
-      });
-    }
-
-    res.json(directory);
-  } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: 'Error DB' });
-  }
+  try { await db.execute({ sql: `INSERT INTO mod_actions (guild_id, user_id, action, reason, status, created_at) VALUES (?, ?, 'unban', 'Desbaneado desde el Panel de Admin', 'pending', ?)`, args: [guild_id, user_id, Date.now()] }); res.json({ success: true }); } catch (e) { res.status(500).json({ error: 'Error DB' }); }
 });
 
 module.exports = router;
-
-
-
