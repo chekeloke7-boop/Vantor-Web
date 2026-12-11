@@ -4,53 +4,70 @@
     <meta charset="UTF-8">
     <title>Vantor - Commands</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>body { background-color: #09090b; color: #a1a1aa; font-family: sans-serif; padding: 2rem; }</style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #09090b; color: #a1a1aa; font-family: 'Inter', sans-serif; background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0); background-size: 30px 30px; }
+        .code-badge { background-color: rgba(139, 0, 0, 0.2); color: #f87171; padding: 0.2rem 0.5rem; border-radius: 4px; font-family: monospace; }
+    </style>
 </head>
-<body>
+<body class="min-h-screen p-8">
     <div class="max-w-4xl mx-auto">
-        <a href="/" class="text-red-500 hover:text-red-400 text-sm mb-8 inline-block">&larr; Back to Home</a>
-        <h1 class="text-4xl font-bold text-white mb-2">Commands Directory</h1>
-        <p class="text-sm text-gray-500 mb-10">Complete list of Vantor's slash commands.</p>
+        <a href="/" class="text-red-500 hover:text-red-400 text-sm mb-8 inline-block font-medium">&larr; Back to Home</a>
         
-        <div class="space-y-8">
-            <div>
-                <h2 class="text-xl font-semibold text-white mb-4 border-b border-white/10 pb-2">Moderation</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/ban</code><p class="text-sm mt-1">Permanently bans a user.</p></div>
-                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/kick</code><p class="text-sm mt-1">Kicks a user from the server.</p></div>
-                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/clear</code><p class="text-sm mt-1">Deletes recent messages.</p></div>
-                </div>
-            </div>
+        <div class="mb-12">
+            <h1 class="text-4xl font-bold text-white mb-4">Commands Directory</h1>
+            <p class="text-gray-400">Complete list of Vantor's slash commands and features.</p>
+        </div>
 
-            <div>
-                <h2 class="text-xl font-semibold text-white mb-4 border-b border-white/10 pb-2">Configuration</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/autoresponder</code><p class="text-sm mt-1">Manages automatic replies.</p></div>
-                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/setup-reglas</code><p class="text-sm mt-1">Creates a rules panel.</p></div>
-                </div>
-            </div>
-
-            <div>
-                <h2 class="text-xl font-semibold text-white mb-4 border-b border-white/10 pb-2">Support</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/ticket setup</code><p class="text-sm mt-1">Deploys the support panel.</p></div>
-                    <div class="bg-white/5 p-4 rounded-lg"><code class="text-red-400">/ticket close</code><p class="text-sm mt-1">Closes the current ticket.</p></div>
-                </div>
+        <!-- Moderación -->
+        <div class="mb-10">
+            <h2 class="text-xl font-semibold text-white mb-4 border-b border-white/10 pb-2 flex items-center gap-2">🛡️ Moderation</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/ban</code><p class="text-sm mt-2 text-gray-400">Permanently bans a user.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/kick</code><p class="text-sm mt-2 text-gray-400">Kicks a user from the server.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/clear</code><p class="text-sm mt-2 text-gray-400">Deletes recent messages.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/warn</code><p class="text-sm mt-2 text-gray-400">Warns a user and sends them a DM.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/warnings</code><p class="text-sm mt-2 text-gray-400">Shows all warnings for a user.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/delwarn</code><p class="text-sm mt-2 text-gray-400">Removes a specific warning by ID.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/timeout</code><p class="text-sm mt-2 text-gray-400">Temporarily mutes a user.</p></div>
             </div>
         </div>
+
+        <!-- Tickets -->
+        <div class="mb-10">
+            <h2 class="text-xl font-semibold text-white mb-4 border-b border-white/10 pb-2 flex items-center gap-2">🎫 Tickets</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/ticket setup</code><p class="text-sm mt-2 text-gray-400">Deploys the support panel.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/ticket-add</code><p class="text-sm mt-2 text-gray-400">Adds a user to the current ticket.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/ticket-remove</code><p class="text-sm mt-2 text-gray-400">Removes a user from the ticket.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/ticket close</code><p class="text-sm mt-2 text-gray-400">Closes the current ticket.</p></div>
+            </div>
+        </div>
+
+        <!-- Información -->
+        <div class="mb-10">
+            <h2 class="text-xl font-semibold text-white mb-4 border-b border-white/10 pb-2 flex items-center gap-2">📊 Information</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/userinfo</code><p class="text-sm mt-2 text-gray-400">Shows detailed info about a user.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/serverinfo</code><p class="text-sm mt-2 text-gray-400">Shows detailed info about the server.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/avatar</code><p class="text-sm mt-2 text-gray-400">Displays a user's avatar.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/banner</code><p class="text-sm mt-2 text-gray-400">Displays a user's banner.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/ping</code><p class="text-sm mt-2 text-gray-400">Checks the bot's latency.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/help</code><p class="text-sm mt-2 text-gray-400">Lists all available commands.</p></div>
+            </div>
+        </div>
+
+        <!-- Configuración -->
+        <div class="mb-10">
+            <h2 class="text-xl font-semibold text-white mb-4 border-b border-white/10 pb-2 flex items-center gap-2">⚙️ Configuration</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/autoresponder</code><p class="text-sm mt-2 text-gray-400">Manages automatic replies.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/setup-reglas</code><p class="text-sm mt-2 text-gray-400">Creates a rules panel.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/say</code><p class="text-sm mt-2 text-gray-400">Makes the bot say something.</p></div>
+                <div class="bg-white/5 p-4 rounded-lg"><code class="code-badge">/sorteo</code><p class="text-sm mt-2 text-gray-400">Starts a giveaway.</p></div>
+            </div>
+        </div>
+
     </div>
-<!-- RADAR DE MANTENIMIENTO (Tiempo Real) -->
-<script>
-    setInterval(async () => {
-        try {
-            const res = await fetch('/api/check-maintenance');
-            const data = await res.json();
-            if (data.maintenance) {
-                window.location.href = '/maintenance';
-            }
-        } catch (e) {}
-    }, 3000); // Revisa cada 3 segundos
-</script>
 </body>
 </html>
-

@@ -1,189 +1,90 @@
 ﻿<!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vantor - Documentación</title>
+    <title>Vantor - Documentation</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
-        body {
-            background-color: #09090b;
-            color: #a1a1aa;
-            font-family: 'Inter', sans-serif;
-            background-image:
-                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-            background-size: 40px 40px;
-        }
-        .active-nav { border-left: 2px solid #8B0000; background-color: rgba(139, 0, 0, 0.1); color: white !important; font-weight: 500; }
-        .code-block { background-color: #0f0f11; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 1rem; font-family: monospace; font-size: 0.875rem; color: #d4d4d8; margin: 1rem 0; }
-        .code-inline { background-color: rgba(139, 0, 0, 0.2); color: #f87171; padding: 0.2rem 0.4rem; border-radius: 4px; font-family: monospace; font-size: 0.875rem; }
+        body { background-color: #09090b; color: #a1a1aa; font-family: 'Inter', sans-serif; }
+        .code-inline { background-color: rgba(139, 0, 0, 0.2); color: #f87171; padding: 0.2rem 0.4rem; border-radius: 4px; font-family: monospace; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
-
-    <!-- Navbar -->
-    <nav class="w-full h-14 flex items-center justify-between px-6 md:px-12 border-b border-white/5 bg-[#09090b]/80 backdrop-blur-md fixed top-0 w-full z-50">
+    <nav class="w-full h-14 flex items-center justify-between px-6 border-b border-white/5 bg-[#09090b]/80 backdrop-blur-md fixed top-0 w-full z-50">
         <div class="flex items-center space-x-3">
-            <a href="/" class="text-base font-semibold tracking-wide text-white hover:text-gray-300">
-<img src="/assets/logo.png" alt="Vantor Logo" class="h-6 w-auto mr-2">VANTOR</a>
+            <a href="/" class="text-base font-semibold tracking-wide text-white">VANTOR</a>
             <span class="text-gray-600">/</span>
-            <span class="text-sm font-medium text-gray-400">Documentación</span>
+            <span class="text-sm text-gray-400">Docs</span>
         </div>
         <div class="flex items-center space-x-6 text-sm font-medium text-gray-400">
-            <a href="/" class="hover:text-white transition-colors">Inicio</a>
-            <a href="/dashboard/admin" class="text-red-500 hover:text-red-400 font-medium transition-colors">Admin</a>
-            <a href="/dashboard" class="hover:text-white transition-colors">Dashboard</a>
-            <a href="https://discord.gg/cfEuJhDYg4" target="_blank" class="hover:text-white transition-colors">Soporte</a>
+            <a href="/" class="hover:text-white">Home</a>
+            <a href="/commands" class="hover:text-white">Commands</a>
         </div>
     </nav>
 
     <div class="flex flex-grow pt-14">
-        <!-- Sidebar -->
-        <aside class="w-64 border-r border-white/5 hidden md:block fixed h-[calc(100vh-3.5rem)] overflow-y-auto">
-            <div class="p-6">
-                <!-- Buscador -->
-                <div class="relative mb-6">
-                    <input type="text" placeholder="Buscar comando..." class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-sm text-white focus:outline-none focus:border-red-900 pl-9">
-                    <svg class="w-4 h-4 text-gray-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </div>
-
-                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3 px-2">Categorías</h3>
+        <aside class="w-56 border-r border-white/5 hidden md:block fixed h-[calc(100vh-3.5rem)]">
+            <div class="p-4 py-8">
+                <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4 px-2">Categories</h3>
                 <ul class="space-y-1 text-sm text-gray-400">
-                    <li><a href="#inicio" class="block px-3 py-2 rounded-lg hover:bg-white/5 hover:text-white transition-colors">Introducción</a></li>
-                    <li><a href="#moderacion" class="block px-3 py-2 rounded-lg hover:bg-white/5 hover:text-white transition-colors">Moderación</a></li>
-                    <li><a href="#tickets" class="block px-3 py-2 rounded-lg hover:bg-white/5 hover:text-white transition-colors">Tickets</a></li>
-                    <li><a href="#configuracion" class="block px-3 py-2 rounded-lg hover:bg-white/5 hover:text-white transition-colors">Configuración</a></li>
-                    <li><a href="#bienvenidas" class="block px-3 py-2 rounded-lg hover:bg-white/5 hover:text-white transition-colors">Bienvenidas y Autorol</a></li>
-                    <li><a href="#logs" class="block px-3 py-2 rounded-lg hover:bg-white/5 hover:text-white transition-colors">Registros (Logs)</a></li>
-                    <li><a href="#info" class="block px-3 py-2 rounded-lg hover:bg-white/5 hover:text-white transition-colors">Información</a></li>
+                    <li><a href="#intro" class="block px-2 py-1.5 hover:bg-white/5 hover:text-white rounded">Introduction</a></li>
+                    <li><a href="#mod" class="block px-2 py-1.5 hover:bg-white/5 hover:text-white rounded">Moderation</a></li>
+                    <li><a href="#tickets" class="block px-2 py-1.5 hover:bg-white/5 hover:text-white rounded">Tickets</a></li>
+                    <li><a href="#config" class="block px-2 py-1.5 hover:bg-white/5 hover:text-white rounded">Configuration</a></li>
                 </ul>
             </div>
         </aside>
 
-        <!-- Contenido -->
-        <main class="flex-grow md:ml-64 p-8 md:p-12 max-w-4xl">
-
-            <!-- INTRODUCCIÓN -->
-            <section id="inicio" class="mb-16">
-                <h1 class="text-3xl font-semibold text-white mb-4">Documentación Oficial</h1>
-                <p class="text-sm text-gray-400 leading-relaxed mb-4">
-                    Bienvenido a la documentación de Vantor. Aquí encontrarás todo lo necesario para configurar y aprovechar al máximo el bot en tu servidor de Discord.
-                </p>
-                <div class="bg-[#8B0000]/10 border border-[#8B0000]/30 rounded-lg p-4 text-sm text-red-200">
-                    <strong>Nota:</strong> Todos los comandos requieren permisos de Administrador a menos que se indique lo contrario.
-                </div>
+        <main class="flex-grow md:ml-56 p-8 md:p-12 max-w-3xl">
+            <section id="intro" class="mb-12">
+                <h1 class="text-3xl font-semibold text-white mb-4">Documentation</h1>
+                <p class="text-sm text-gray-400 leading-relaxed">Welcome to Vantor. Here you will find all the necessary instructions to operate the bot on your Discord server.</p>
             </section>
 
-            <!-- MODERACIÓN -->
-            <section id="moderacion" class="mb-16">
-                <h2 class="text-2xl font-semibold text-white mb-6 pb-2 border-b border-white/5">Módulo de Moderación</h2>
+            <section id="mod" class="mb-12">
+                <h2 class="text-xl font-semibold text-white mb-4 pb-2 border-b border-white/5">Moderation Module</h2>
                 <div class="space-y-6">
                     <div>
-                        <h4 class="text-sm font-medium text-white flex items-center gap-2"><span class="code-inline">/ban</span> Banear usuario</h4>
-                        <p class="text-sm text-gray-500 mt-2">Aplica un baneo permanente al usuario. El bot expulsará al usuario y borrará sus mensajes recientes (opcional).</p>
+                        <h4 class="text-sm font-medium text-white"><span class="code-inline">/warn</span></h4>
+                        <p class="text-sm text-gray-500 mt-1">Adds a warning to a user and sends them a DM with the reason.</p>
                     </div>
                     <div>
-                        <h4 class="text-sm font-medium text-white flex items-center gap-2"><span class="code-inline">/kick</span> Expulsar usuario</h4>
-                        <p class="text-sm text-gray-500 mt-2">Expulsa a un miembro del servidor. El usuario podrá volver a entrar si tiene invitación.</p>
+                        <h4 class="text-sm font-medium text-white"><span class="code-inline">/warnings</span></h4>
+                        <p class="text-sm text-gray-500 mt-1">Shows the history of warnings for a specific user.</p>
                     </div>
                     <div>
-                        <h4 class="text-sm font-medium text-white flex items-center gap-2"><span class="code-inline">/clear</span> Limpiar mensajes</h4>
-                        <p class="text-sm text-gray-500 mt-2">Borra una cantidad específica de mensajes en el canal actual. Máximo 100 mensajes.</p>
+                        <h4 class="text-sm font-medium text-white"><span class="code-inline">/timeout</span></h4>
+                        <p class="text-sm text-gray-500 mt-1">Temporarily mutes a user for a set number of minutes.</p>
                     </div>
                 </div>
             </section>
 
-            <!-- TICKETS -->
-            <section id="tickets" class="mb-16">
-                <h2 class="text-2xl font-semibold text-white mb-6 pb-2 border-b border-white/5">Sistema de Tickets</h2>
-                <p class="text-sm text-gray-400 leading-relaxed mb-4">El sistema de tickets permite a los usuarios abrir canales privados para recibir soporte técnico.</p>
-                
-                <h4 class="text-sm font-medium text-white flex items-center gap-2"><span class="code-inline">/ticket setup</span></h4>
-                <p class="text-sm text-gray-500 mt-2 mb-2">Despliega el panel interactivo de soporte en el canal especificado.</p>
-                <div class="code-block">
-                    /ticket setup canal:#soporte categoria:Tickets
+            <section id="tickets" class="mb-12">
+                <h2 class="text-xl font-semibold text-white mb-4 pb-2 border-b border-white/5">Ticket System</h2>
+                <p class="text-sm text-gray-400 leading-relaxed mb-4">Manage support tickets efficiently.</p>
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="text-sm font-medium text-white"><span class="code-inline">/ticket-add</span></h4>
+                        <p class="text-sm text-gray-500 mt-1">Adds a user (like a staff member) to the current ticket.</p>
+                    </div>
+                    <div>
+                        <h4 class="text-sm font-medium text-white"><span class="code-inline">/ticket-remove</span></h4>
+                        <p class="text-sm text-gray-500 mt-1">Removes a user from the ticket.</p>
+                    </div>
                 </div>
-
-                <h4 class="text-sm font-medium text-white flex items-center gap-2 mt-6"><span class="code-inline">/ticket close</span></h4>
-                <p class="text-sm text-gray-500 mt-2">Cierra el ticket actual. Genera un transcript (opcional) y elimina el canal.</p>
             </section>
 
-            <!-- CONFIGURACIÓN -->
-            <section id="configuracion" class="mb-16">
-                <h2 class="text-2xl font-semibold text-white mb-6 pb-2 border-b border-white/5">Configuración</h2>
+            <section id="config" class="mb-12">
+                <h2 class="text-xl font-semibold text-white mb-4 pb-2 border-b border-white/5">Configuration</h2>
                 <div class="space-y-6">
                     <div>
-                        <h4 class="text-sm font-medium text-white flex items-center gap-2"><span class="code-inline">/autoresponder</span></h4>
-                        <p class="text-sm text-gray-500 mt-2">Añade respuestas automáticas basadas en palabras clave. El bot responderá automáticamente cuando alguien escriba la palabra clave.</p>
-                    </div>
-                    <div>
-                        <h4 class="text-sm font-medium text-white flex items-center gap-2"><span class="code-inline">/say</span></h4>
-                        <p class="text-sm text-gray-500 mt-2">Haz que el bot envíe un mensaje personalizado en un canal específico.</p>
+                        <h4 class="text-sm font-medium text-white"><span class="code-inline">Dashboard</span></h4>
+                        <p class="text-sm text-gray-500 mt-1">Manage welcome messages, autoresponders, logs, and more from the web panel.</p>
                     </div>
                 </div>
             </section>
-
-            <!-- BIENVENIDAS -->
-            <section id="bienvenidas" class="mb-16">
-                <h2 class="text-2xl font-semibold text-white mb-6 pb-2 border-b border-white/5">Bienvenidas y Autorol</h2>
-                <p class="text-sm text-gray-400 leading-relaxed mb-4">Configura el mensaje de bienvenida que se envía cuando un usuario entra al servidor.</p>
-                
-                <h4 class="text-sm font-medium text-white">Configuración desde el Dashboard</h4>
-                <p class="text-sm text-gray-500 mt-2">Ve a <a href="/dashboard" class="text-red-400 hover:underline">Dashboard</a> -> Configuración -> Bienvenidas. Allí podrás:</p>
-                <ul class="list-disc list-inside text-sm text-gray-500 mt-2 space-y-1 ml-2">
-                    <li>Seleccionar el canal de bienvenida.</li>
-                    <li>Personalizar el mensaje con variables <span class="code-inline">{user}</span>, <span class="code-inline">{server}</span> y <span class="code-inline">{count}</span>.</li>
-                    <li>Configurar un rol automático (Autorol) para nuevos miembros.</li>
-                </ul>
-            </section>
-
-            <!-- LOGS -->
-            <section id="logs" class="mb-16">
-                <h2 class="text-2xl font-semibold text-white mb-6 pb-2 border-b border-white/5">Registros (Logs)</h2>
-                <p class="text-sm text-gray-400 leading-relaxed mb-4">Mantén un registro de todo lo que ocurre en tu servidor.</p>
-                
-                <p class="text-sm text-gray-500 mb-2">Desde el <a href="/dashboard" class="text-red-400 hover:underline">Dashboard</a>, puedes configurar canales de log para:</p>
-                <ul class="list-disc list-inside text-sm text-gray-500 space-y-1 ml-2">
-                    <li>Mensajes borrados.</li>
-                    <li>Mensajes editados.</li>
-                    <li>Entradas y salidas de miembros.</li>
-                    <li>Acciones de moderación (bans, kicks, warns).</li>
-                </ul>
-            </section>
-
-            <!-- INFO -->
-            <section id="info" class="mb-16">
-                <h2 class="text-2xl font-semibold text-white mb-6 pb-2 border-b border-white/5">Información del Bot</h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="bg-white/5 border border-white/5 rounded-lg p-4">
-                        <h4 class="text-sm font-medium text-white"><span class="code-inline">/userinfo</span></h4>
-                        <p class="text-sm text-gray-500 mt-1">Muestra información detallada de un usuario.</p>
-                    </div>
-                    <div class="bg-white/5 border border-white/5 rounded-lg p-4">
-                        <h4 class="text-sm font-medium text-white"><span class="code-inline">/serverinfo</span></h4>
-                        <p class="text-sm text-gray-500 mt-1">Muestra información del servidor.</p>
-                    </div>
-                </div>
-            </section>
-
         </main>
     </div>
-<!-- RADAR DE MANTENIMIENTO (Tiempo Real) -->
-<script>
-    setInterval(async () => {
-        try {
-            const res = await fetch('/api/check-maintenance');
-            const data = await res.json();
-            if (data.maintenance) {
-                window.location.href = '/maintenance';
-            }
-        } catch (e) {}
-    }, 3000); // Revisa cada 3 segundos
-</script>
 </body>
 </html>
-
-
-
