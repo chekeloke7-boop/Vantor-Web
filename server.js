@@ -3,7 +3,7 @@ const session = require("express-session");
 const passport = require("passport");
 const DiscordStrategy = require("passport-discord").Strategy;
 const path = require("path");
-const { createClient } = require("@libsql/client"); // Importamos Turso
+const { createClient } = require("@libsql/client");
 
 const app = express();
 
@@ -38,7 +38,7 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 // ==========================================
-// CONEXIÓN A TURSO PARA EL RASTREO
+// CONEXIÓN A TURSO (Rastreo de usuarios)
 // ==========================================
 const trackerDb = createClient({ 
     url: process.env.TURSO_URL, 
@@ -56,9 +56,8 @@ app.use(async (req, res, next) => {
               ON CONFLICT(user_id) DO UPDATE SET last_seen = ?, username = ?, avatar = ?`,
         args: [req.user.id, req.user.username, req.user.avatar, Date.now(), Date.now(), req.user.username, req.user.avatar]
       });
-      // console.log(`[TRACKER] Usuario guardado: ${req.user.username}`);
     } catch(e) {
-      console.error("[TRACKER] Error guardando sesión:", e.message);
+      // Error silencioso si la tabla no existe o falla la conexión
     }
   }
   next();
@@ -79,14 +78,19 @@ app.get("/docs", (req, res) => {
   res.render("docs", { botName: "Vantor | Official Bot", user: req.user });
 });
 
-// 3. Dashboard (Protegida)
+// 3. Rutas Legales
+app.get("/terms", (req, res) => res.render("terms", { botName: "Vantor | Official Bot", user: req.user }));
+app.get("/privacy", (req, res) => res.render("privacy", { botName: "Vantor | Official Bot", user: req.user }));
+app.get("/cookies", (req, res) => res.render("cookies", { botName: "Vantor | Official Bot", user: req.user }));
+
+// 4. Dashboard (Protegida)
 app.get("/dashboard", (req, res) => {
   if (!req.user) return res.redirect("/auth/discord");
   const adminGuilds = req.user.guilds.filter(g => (g.permissions & 0x8) === 0x8 || (g.permissions & 0x20) === 0x20);
   res.render("profile", { user: req.user, guilds: adminGuilds });
 });
 
-// 4. Rutas OAuth2
+// 5. Rutas OAuth2
 app.get("/auth/discord", passport.authenticate("discord"));
 app.get("/auth/callback",
   passport.authenticate("discord", { failureRedirect: "/" }),
@@ -96,7 +100,7 @@ app.get("/logout", (req, res) => {
   req.logout(() => { res.redirect("/"); });
 });
 
-// --- DASHBOARD EXTRA ROUTES (AQUÍ, ANTES DE LISTEN) ---
+// --- DASHBOARD EXTRA ROUTES ---
 const dashboardExtraRoutes = require('./routes/dashboard-extra');
 app.use('/dashboard', dashboardExtraRoutes);
 console.log('[Vantor] Mounted /dashboard extra routes');
