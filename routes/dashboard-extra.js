@@ -205,4 +205,32 @@ router.post('/admin/restart', async (req, res) => {
   }
 });
 
+
+// ==========================================
+// GESTIÓN DE USUARIOS (Admin)
+// ==========================================
+router.get('/admin/api/users', async (req, res) => {
+  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+  try {
+    const users = await db.execute(`SELECT * FROM active_sessions ORDER BY last_seen DESC`);
+    res.json(users.rows);
+  } catch (e) {
+    res.status(500).json({ error: 'DB error' });
+  }
+});
+
+router.get('/admin/api/users/:id', async (req, res) => {
+  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+  try {
+    const user = await db.execute({ sql: `SELECT * FROM active_sessions WHERE user_id = ?`, args: [req.params.id] });
+    if (user.rows.length === 0) return res.status(404).json({ error: 'Not found' });
+    
+    // Aquí podríamos simular una llamada a la API de Discord para obtener sus servidores
+    res.json(user.rows[0]);
+  } catch (e) {
+    res.status(500).json({ error: 'DB error' });
+  }
+});
+
 module.exports = router;
+
