@@ -59,8 +59,16 @@ app.use(async (req, res, next) => {
 // RUTA PÚBLICA PARA EL RADAR
 app.get('/api/check-maintenance', async (req, res) => {
   try {
-    const result = await trackerDb.execute(`SELECT maintenance_mode FROM web_settings WHERE id = 1`);
-    res.json({ maintenance: result.rows.length > 0 && result.rows[0].maintenance_mode === 1 });
+    const result = await trackerDb.execute(`SELECT maintenance_mode, maintenance_end FROM web_settings WHERE id = 1`);
+    const isMaint = result.rows.length > 0 && result.rows[0].maintenance_mode === 1;
+    res.json({ 
+        maintenance: isMaint, 
+        end_time: isMaint ? result.rows[0].maintenance_end : null 
+    });
+  } catch (e) {
+    res.json({ maintenance: false, end_time: null });
+  }
+});
   } catch (e) {
     res.json({ maintenance: false });
   }
@@ -133,4 +141,5 @@ const PORT = process.env.PORT || 3000;
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`[Vantor] Live on port ${PORT}`);
 });
+
 
