@@ -131,7 +131,6 @@ router.post('/settings/moderation/save', async (req, res) => {
   res.redirect(`/dashboard/settings?guild=${guild.id}&tab=moderation&success=Saved`);
 });
 
-
 // ==========================================
 // 2. ADMIN PANEL
 // ==========================================
@@ -154,11 +153,7 @@ router.get('/admin/api/stats', async (req, res) => {
   if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
   
   let data = { 
-    totalGuilds: 0, 
-    totalMessages: 0, 
-    totalAR: 0, 
-    totalTickets: 0, 
-    activeUsers: [],
+    totalGuilds: 0, totalMessages: 0, totalAR: 0, totalTickets: 0, activeUsers: [],
     system: {
       memory: (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(2) + ' MB',
       uptime: (process.uptime() / 3600).toFixed(2) + ' hrs',
@@ -166,28 +161,6 @@ router.get('/admin/api/stats', async (req, res) => {
     }
   };
 
-  try {
-    const g = await db.execute(`SELECT COUNT(DISTINCT guild_id) as c FROM server_stats`);
-    data.totalGuilds = g.rows[0]?.c || 0;
-    const m = await db.execute(`SELECT SUM(messages_count) as c FROM server_stats`);
-    data.totalMessages = m.rows[0]?.c || 0;
-    const a = await db.execute(`SELECT COUNT(*) as c FROM autoresponders`);
-    data.totalAR = a.rows[0]?.c || 0;
-    const t = await db.execute(`SELECT COUNT(*) as c FROM tickets WHERE status = 'open'`);
-    data.totalTickets = t.rows[0]?.c || 0;
-
-    const fiveMinsAgo = Date.now() - (5 * 60 * 1000);
-    const users = await db.execute({ sql: `SELECT * FROM active_sessions WHERE last_seen > ?`, args: [fiveMinsAgo] });
-    
-    data.activeUsers = users.rows.map(u => ({ name: u.username, avatar: u.avatar, id: u.user_id, status: 'Online' }));
-    if (data.activeUsers.length === 0 && req.user) {
-        data.activeUsers.push({ name: req.user.username, avatar: req.user.avatar, id: req.user.id, status: 'Online' });
-    }
-  } catch (e) { console.error(e); }
-  
-  res.json(data);
-});
-  let data = { totalGuilds: 0, totalMessages: 0, totalAR: 0, totalTickets: 0, activeUsers: [] };
   try {
     const g = await db.execute(`SELECT COUNT(DISTINCT guild_id) as c FROM server_stats`);
     data.totalGuilds = g.rows[0]?.c || 0;
@@ -233,4 +206,3 @@ router.post('/admin/restart', async (req, res) => {
 });
 
 module.exports = router;
-
