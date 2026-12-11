@@ -61,7 +61,7 @@
                         <h2 class="text-sm font-semibold text-white mb-4">Server Status</h2>
                         <div class="grid grid-cols-3 gap-4">
                             <div><p class="text-xs text-gray-500">RAM Memory</p><p id="sys-memory" class="text-lg font-medium text-white">--</p></div>
-                            <div><p class="text-xs text-gray-500">Uptime</p><p id="sys-Uptime" class="text-lg font-medium text-white">--</p></div>
+                            <div><p class="text-xs text-gray-500">Uptime</p><p id="sys-uptime" class="text-lg font-medium text-white">Loading...</p></div>
                             <div><p class="text-xs text-gray-500">Node.js</p><p id="sys-node" class="text-lg font-medium text-white">--</p></div>
                         </div>
                     </div>
@@ -334,12 +334,13 @@
         });
 
         setInterval(() => {
-            if(document.getElementById('view-Dashboard').style.display !== 'none') fetchAdminStats(); checkMaintenance();
+            if(document.getElementById('view-Dashboard').style.display !== 'none') fetchAdminStats(); checkMaintenance(); checkMaintenance();
         }, 3000);
         
-        fetchAdminStats(); checkMaintenance();
+        fetchAdminStats(); checkMaintenance(); checkMaintenance();
     </script>
 </body>
 </html>
+
 
 
