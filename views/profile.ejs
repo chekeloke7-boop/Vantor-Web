@@ -29,7 +29,7 @@
             <a href="/" class="text-base font-semibold tracking-wide text-white hover:text-gray-300">
 <img src="/assets/logo.png" alt="Vantor Logo" class="h-6 w-auto mr-2">VANTOR</a>
             <span class="text-gray-600">/</span>
-            <span class="text-sm font-medium text-gray-400">Perfil</span>
+            <span class="text-sm font-medium text-gray-400">Profile</span>
         </div>
         <div class="flex items-center space-x-4">
             <div class="flex items-center space-x-2 bg-white/5 py-1 px-3 rounded border border-white/10">
@@ -37,7 +37,7 @@
                 <span class="text-sm font-medium text-gray-300"><%= user.username %></span>
             </div>
             <a href="/dashboard/admin" class="text-sm font-medium text-red-500 hover:text-red-400 transition-colors mr-4">Admin</a>
-            <a href="/logout" class="text-sm font-medium text-red-500 hover:text-red-400 transition-colors">Salir</a>
+            <a href="/logout" class="text-sm font-medium text-red-500 hover:text-red-400 transition-colors">Logout</a>
         </div>
     </nav>
 
@@ -52,7 +52,7 @@
                 </div>
             </div>
 
-            <h2 class="text-sm font-medium text-gray-400 uppercase tracking-wider mb-4">Servidores Gestionados</h2>
+            <h2 class="text-sm font-medium text-gray-400 uppercase tracking-wider mb-4">Managed Servers</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <% if (guilds && guilds.length > 0) { %>
                     <% guilds.forEach(function(guild) { %>
@@ -74,7 +74,7 @@
                     <% }); %>
                 <% } else { %>
                     <div class="col-span-2 p-6 text-center border border-white/5 rounded bg-white/5">
-                        <p class="text-sm text-gray-500">No se encontraron servidores con permisos de administrador.</p>
+                        <p class="text-sm text-gray-500">No servers found with administrator permissions.</p>
                     </div>
                 <% } %>
             </div>
@@ -83,6 +83,7 @@
     </main>
 </body>
 </html>
+
 
 
 

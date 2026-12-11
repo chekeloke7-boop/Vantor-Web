@@ -26,7 +26,7 @@
             <a href="/" class="text-base font-semibold tracking-wide text-white hover:text-gray-300">
 <img src="/assets/logo.png" alt="Vantor Logo" class="h-6 w-auto mr-2">VANTOR</a>
             <span class="text-gray-600">/</span>
-            <a href="/dashboard" class="text-sm font-medium text-gray-400 hover:text-white">Dashboard</a>
+            <a href="/Dashboard" class="text-sm font-medium text-gray-400 hover:text-white">Dashboard</a>
             <span class="text-gray-600">/</span>
             <span class="text-sm font-medium text-gray-400">Stats</span>
         </div>
@@ -48,7 +48,7 @@
                         <h1 class="text-2xl font-semibold text-white">Server Stats</h1>
                     </div>
                     <div class="relative inline-block">
-                        <select onchange="window.location.href='/dashboard/stats?guild=' + this.value + '&range=<%= currentRange %>'" 
+                        <select onchange="window.location.href='/Dashboard/stats?guild=' + this.value + '&range=<%= currentRange %>'" 
                                 style="color-scheme: dark;"
                                 class="appearance-none bg-white/5 border border-white/10 text-gray-300 text-sm rounded px-4 py-2 pr-10 focus:outline-none focus:border-red-900 cursor-pointer hover:bg-white/10 transition-colors">
                             <% if (typeof guilds !== 'undefined') { %>
@@ -64,15 +64,15 @@
                         </div>
                     </div>
                 </div>
-                <a href="/dashboard" class="text-sm text-gray-400 hover:text-white transition-colors">&larr; Volver</a>
+                <a href="/Dashboard" class="text-sm text-gray-400 hover:text-white transition-colors">&larr; Back</a>
             </div>
 
             <div class="flex gap-2 mb-8">
                 <% ['today','7d','30d'].forEach(function(r) { %>
-                    <a href="/dashboard/stats?guild=<%= guild.id %>&range=<%= r %>"
+                    <a href="/Dashboard/stats?guild=<%= guild.id %>&range=<%= r %>"
                        class="px-4 py-2 rounded text-sm font-medium transition-colors
                               <%= currentRange === r ? 'bg-[#8B0000] text-white' : 'bg-white/5 text-gray-400 hover:bg-white/10' %>">
-                        <%= r === 'today' ? 'Hoy' : r === '7d' ? '7 días' : '30 días' %>
+                        <%= r === 'today' ? 'Today' : r === '7d' ? '7 Days' : '30 Days' %>
                     </a>
                 <% }) %>
             </div>
@@ -80,16 +80,16 @@
             <!-- SOLO 3 TARJETAS (Sin Tickets) -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
                 <div class="bg-white/5 border border-white/5 rounded-lg p-5">
-                    <p class="text-xs text-gray-500 uppercase tracking-wider">Miembros</p>
+                    <p class="text-xs text-gray-500 uppercase tracking-wider">Members</p>
                     <p class="text-2xl font-semibold text-white mt-2"><span id="val-members"><%= stats.memberCount %></span></p>
                 </div>
                 <div class="bg-white/5 border border-white/5 rounded-lg p-5">
-                    <p class="text-xs text-gray-500 uppercase tracking-wider">Mensajes</p>
+                    <p class="text-xs text-gray-500 uppercase tracking-wider">Messages</p>
                     <p class="text-2xl font-semibold text-white mt-2"><span id="val-messages"><%= stats.messageCount %></span></p>
                 </div>
                 <div class="bg-white/5 border border-white/5 rounded-lg p-5">
                     <p class="text-xs text-gray-500 uppercase tracking-wider">Autoresponders</p>
-                    <p class="text-2xl font-semibold text-white mt-2"><span id="val-autoresponders"><%= stats.autoResponders %></span></p>
+                    <p class="text-2xl font-semibold text-white mt-2"><span id="val-Autoresponders"><%= stats.Autoresponders %></span></p>
                 </div>
             </div>
 
@@ -104,17 +104,18 @@
             const range = urlParams.get('range') || '7d';
             if (!guildId) return;
             try {
-                const response = await fetch(`/dashboard/api/stats?guild=${guildId}&range=${range}`);
+                const response = await fetch(`/Dashboard/api/stats?guild=${guildId}&range=${range}`);
                 if (!response.ok) return;
                 const data = await response.json();
                 
                 if(document.getElementById('val-members')) document.getElementById('val-members').innerText = data.memberCount;
                 if(document.getElementById('val-messages')) document.getElementById('val-messages').innerText = data.messageCount;
-                if(document.getElementById('val-autoresponders')) document.getElementById('val-autoresponders').innerText = data.autoResponders;
+                if(document.getElementById('val-Autoresponders')) document.getElementById('val-Autoresponders').innerText = data.Autoresponders;
             } catch (err) {}
         }
         setInterval(updateStats, 5000);
     </script>
 </body>
 </html>
+
 

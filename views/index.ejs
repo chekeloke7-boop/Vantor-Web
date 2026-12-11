@@ -68,17 +68,17 @@
             <span class="px-2 py-0.5 text-[10px] font-medium bg-white/5 text-gray-400 rounded-sm border border-white/10 uppercase tracking-wider">Beta</span>
         </div>
         <div class="flex items-center space-x-6 text-sm font-medium text-gray-400">
-            <a href="/docs" class="hover:text-white transition-colors">Documentación</a>
-            <a href="https://discord.gg/cfEuJhDYg4" target="_blank" class="hover:text-white transition-colors">Soporte</a>
+            <a href="/docs" class="hover:text-white transition-colors">Documentation</a>
+            <a href="https://discord.gg/cfEuJhDYg4" target="_blank" class="hover:text-white transition-colors">Support</a>
             
             <% if (typeof user !== 'undefined' && user) { %>
-                <a href="/dashboard" class="bg-white text-black px-4 py-1.5 rounded text-sm hover:bg-gray-200 transition-colors font-medium flex items-center gap-2">
+                <a href="/Dashboard" class="bg-white text-black px-4 py-1.5 rounded text-sm hover:bg-gray-200 transition-colors font-medium flex items-center gap-2">
                     <img src="https://cdn.discordapp.com/avatars/<%= user.id %>/<%= user.avatar %>.png" class="w-4 h-4 rounded-full" alt="Avatar">
                     Dashboard
                 </a>
             <% } else { %>
                 <a href="/auth/discord" class="bg-white text-black px-4 py-1.5 rounded text-sm hover:bg-gray-200 transition-colors font-medium">
-                    Iniciar Sesión
+                    Login with Discord
                 </a>
             <% } %>
         </div>
@@ -94,23 +94,23 @@
 </div>
 <div class="inline-flex items-center space-x-2 bg-white/5 border border-white/10 rounded-full px-3 py-1 text-xs font-medium text-gray-300 mb-4">
                 <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                <span>Sistemas operativos</span>
+                <span>All systems operational</span>
             </div>
             
             <h1 class="text-4xl md:text-6xl font-semibold tracking-tight text-white leading-tight">
-                Infraestructura de moderación para Discord.
+                Moderation infrastructure for Discord.
             </h1>
             
             <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto leading-relaxed">
-                Vantor proporciona herramientas de seguridad, gestión de tickets y automatizaciones diseñadas para mantener comunidades estables y organizadas.
+                Vantor provides security tools, ticket management, and automations designed to keep communities stable and organized.
             </p>
 
             <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-6">
                 <a href="https://discord.com/oauth2/authorize?client_id=1578738688723128401&permissions=8&scope=bot%20applications.commands" target="_blank" class="w-full sm:w-auto bg-white hover:bg-gray-200 text-black px-6 py-2.5 rounded text-sm font-medium transition-all text-center inline-block">
-    Añadir a Discord
+    Add to Discord
 </a>
                 <a href="/docs" class="w-full sm:w-auto bg-transparent border border-white/10 hover:bg-white/5 text-white px-6 py-2.5 rounded text-sm font-medium transition-all text-center">
-                    Leer Documentación
+                    Read Documentation
                 </a>
             </div>
         </div>
@@ -118,21 +118,21 @@
         <!-- Features -->
         <div class="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 mb-24">
             <div class="serious-card p-6 rounded-lg">
-                <h3 class="text-white font-medium mb-2">Moderación Automática</h3>
+                <h3 class="text-white font-medium mb-2">Auto-Moderation</h3>
                 <p class="text-sm text-gray-500 leading-relaxed">
-                    Sistemas de advertencias, timeouts y limpieza automática para mantener el orden.
+                    Warning systems, timeouts, and auto-cleanup to maintain order.
                 </p>
             </div>
             <div class="serious-card p-6 rounded-lg">
-                <h3 class="text-white font-medium mb-2">Soporte Técnico</h3>
+                <h3 class="text-white font-medium mb-2">Support Técnico</h3>
                 <p class="text-sm text-gray-500 leading-relaxed">
-                    Sistema de tickets completo con paneles personalizables y control total del staff.
+                    Complete ticket system with customizable panels and full staff control.
                 </p>
             </div>
             <div class="serious-card p-6 rounded-lg">
-                <h3 class="text-white font-medium mb-2">Personalización Total</h3>
+                <h3 class="text-white font-medium mb-2">Full Customization</h3>
                 <p class="text-sm text-gray-500 leading-relaxed">
-                    Configura la bienvenida, las reglas, los mensajes y los canales según tu comunidad.
+                    Configure welcome messages, rules, autoresponders, and channels for your community.
                 </p>
             </div>
         </div>
@@ -153,28 +153,28 @@
     <span class="text-lg font-semibold tracking-wide text-white">VANTOR</span>
 </div>
                     <p class="text-xs text-gray-500 leading-relaxed pr-4">
-                        Infraestructura de moderación y soporte técnico diseñada para mantener comunidades estables y organizadas.
+                        Infraestructura de moderación y Support técnico diseñada para mantener comunidades estables y organizadas.
                     </p>
                 </div>
 
-                <!-- Producto -->
+                <!-- Product -->
                 <div>
-                    <h4 class="text-xs font-semibold text-gray-300 uppercase tracking-wider mb-4">Producto</h4>
+                    <h4 class="text-xs font-semibold text-gray-300 uppercase tracking-wider mb-4">Product</h4>
                     <ul class="space-y-2 text-sm text-gray-500">
-                        <li><a href="/docs" class="hover:text-white transition-colors">Documentación</a></li>
-                        <li><span class="text-gray-600 cursor-default">Comandos</span></li>
+                        <li><a href="/docs" class="hover:text-white transition-colors">Documentation</a></li>
+                        <li><span class="text-gray-600 cursor-default">Commands</span></li>
                         <li><span class="text-gray-600 cursor-default">Changelog</span></li>
                     </ul>
                 </div>
 
-                <!-- Recursos -->
+                <!-- Resources -->
                 <div>
-                    <h4 class="text-xs font-semibold text-gray-300 uppercase tracking-wider mb-4">Recursos</h4>
+                    <h4 class="text-xs font-semibold text-gray-300 uppercase tracking-wider mb-4">Resources</h4>
                     <ul class="space-y-2 text-sm text-gray-500">
-                        <li><a href="https://discord.gg/cfEuJhDYg4" target="_blank" class="hover:text-white transition-colors">Servidor de Soporte</a></li>
-                        <li><a href="/dashboard/admin" class="text-red-500 hover:text-red-400 transition-colors">Admin Panel</a></li>
-                        <li><span class="text-gray-600 cursor-default">Estado del Sistema</span></li>
-                        <li><span class="text-gray-600 cursor-default">Guía de Inicio</span></li>
+                        <li><a href="https://discord.gg/cfEuJhDYg4" target="_blank" class="hover:text-white transition-colors">Servidor de Support</a></li>
+                        <li><a href="/Dashboard/admin" class="text-red-500 hover:text-red-400 transition-colors">Admin Panel</a></li>
+                        <li><span class="text-gray-600 cursor-default">System Status</span></li>
+                        <li><span class="text-gray-600 cursor-default">Getting Started</span></li>
                     </ul>
                 </div>
 
@@ -182,9 +182,9 @@
                 <div>
                     <h4 class="text-xs font-semibold text-gray-300 uppercase tracking-wider mb-4">Legal</h4>
                     <ul class="space-y-2 text-sm text-gray-500">
-                        <li><a href="/terms" class="hover:text-white transition-colors">Términos de Servicio</a></li>
-                        <li><a href="/privacy" class="hover:text-white transition-colors">Política de Privacidad</a></li>
-                        <li><a href="/cookies" class="hover:text-white transition-colors">Política de Cookies</a></li>
+                        <li><a href="/terms" class="hover:text-white transition-colors">Terms of Service</a></li>
+                        <li><a href="/privacy" class="hover:text-white transition-colors">Privacy Policy</a></li>
+                        <li><a href="/cookies" class="hover:text-white transition-colors">Cookie Policy</a></li>
                     </ul>
                 </div>
 
@@ -192,11 +192,11 @@
 
             <!-- Bottom Bar -->
             <div class="border-t border-white/5 pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-gray-600">
-                <p>&copy; 2026 Vantor | Official Bot. Todos los derechos reservados.</p>
+                <p>&copy; 2026 Vantor | Official Bot. All rights reserved.</p>
                 <div class="flex items-center space-x-4 mt-4 md:mt-0">
                     <span class="flex items-center">
                         <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-2"></span> 
-                        Sistemas Operativos
+                        All systems operational
                     </span>
                 </div>
             </div>
@@ -204,6 +204,7 @@
     </footer>
 </body>
 </html>
+
 
 
 
