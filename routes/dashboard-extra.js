@@ -138,5 +138,49 @@ router.post('/settings/moderation/save', async (req, res) => {
   res.redirect(`/dashboard/settings?guild=${guild.id}&tab=moderation&success=Saved`);
 });
 
+
+// ==========================================
+// ADMIN PANEL (Rutas protegidas)
+// ==========================================
+router.get('/admin', (req, res) => {
+  if (req.session.isAdmin) {
+    return res.redirect('/dashboard/admin/panel');
+  }
+  res.render('admin-login', { error: req.query.error || null });
+});
+
+router.post('/admin/login', (req, res) => {
+  const { password } = req.body;
+  // Contraseña maestra
+  if (password === "vantoradminpaneloficial@#@#1609") {
+    req.session.isAdmin = true;
+    res.redirect('/dashboard/admin/panel');
+  } else {
+    res.redirect('/dashboard/admin?error=Contraseña incorrecta');
+  }
+});
+
+router.get('/admin/panel', async (req, res) => {
+  if (!req.session.isAdmin) return res.redirect('/dashboard/admin');
+  
+  let totalGuilds = 0;
+  let totalMessages = 0;
+  try {
+    const g = await db.execute(`SELECT COUNT(DISTINCT guild_id) as c FROM server_stats`);
+    totalGuilds = g.rows[0]?.c || 0;
+
+    const m = await db.execute(`SELECT SUM(messages_count) as c FROM server_stats`);
+    totalMessages = m.rows[0]?.c || 0;
+  } catch(e) {}
+
+  res.render('admin-panel', { totalGuilds, totalMessages });
+});
+
+router.get('/admin/logout', (req, res) => {
+  req.session.isAdmin = false;
+  res.redirect('/dashboard');
+});
+
 module.exports = router;
+
 
