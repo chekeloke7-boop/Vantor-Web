@@ -83,6 +83,11 @@ app.get("/terms", (req, res) => res.render("terms", { botName: "Vantor | Officia
 app.get("/privacy", (req, res) => res.render("privacy", { botName: "Vantor | Official Bot", user: req.user }));
 app.get("/cookies", (req, res) => res.render("cookies", { botName: "Vantor | Official Bot", user: req.user }));
 
+// Nuevas páginas de contenido
+app.get("/commands", (req, res) => res.render("commands", { botName: "Vantor | Official Bot", user: req.user }));
+app.get("/changelog", (req, res) => res.render("changelog", { botName: "Vantor | Official Bot", user: req.user }));
+app.get("/status", (req, res) => res.render("status", { botName: "Vantor | Official Bot", user: req.user }));
+app.get("/getting-started", (req, res) => res.render("getting-started", { botName: "Vantor | Official Bot", user: req.user }));
 // 4. Dashboard (Protegida)
 app.get("/dashboard", (req, res) => {
   if (!req.user) return res.redirect("/auth/discord");
@@ -113,3 +118,4 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log(`🌐 Abre tu navegador en: http://localhost:${PORT}`);
   console.log(`=========================================`);
 });
+
