@@ -8,7 +8,6 @@ const db = createClient({ url: process.env.TURSO_URL, authToken: process.env.TUR
 router.use(express.urlencoded({ extended: true }));
 router.use(express.json());
 
-// Helper: Verificar Admin
 function isAdmin(req) { return req.session.isAdmin; }
 function getUserGuild(req) {
   const guildId = req.query.guild || req.body.guild;
@@ -85,9 +84,8 @@ router.get('/admin/api/maintenance', async (req, res) => {
 });
 
 router.post('/admin/maintenance', async (req, res) => {
-  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+  if (!isAdmin(req)) return res.status(401).json({ error: 'No auth' });
   try {
-    // Aseguramos que la fila existe y actualizamos
     await db.execute({
       sql: `INSERT INTO web_settings (id, maintenance_mode) VALUES (1, ?) 
             ON CONFLICT(id) DO UPDATE SET maintenance_mode = ?`,
@@ -98,11 +96,6 @@ router.post('/admin/maintenance', async (req, res) => {
     console.error("Error setting maintenance:", e);
     res.status(500).json({ error: 'DB error' }); 
   }
-});
-  try {
-    await db.execute({ sql: `UPDATE web_settings SET maintenance_mode = ? WHERE id = 1`, args: [req.body.active ? 1 : 0] });
-    res.json({ success: true });
-  } catch (e) { res.status(500).json({ error: 'DB error' }); }
 });
 
 // ==========================================
@@ -153,4 +146,3 @@ router.post('/admin/unban', async (req, res) => {
 });
 
 module.exports = router;
-
