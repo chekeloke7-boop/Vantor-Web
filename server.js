@@ -3,6 +3,7 @@ const session = require("express-session");
 const passport = require("passport");
 const DiscordStrategy = require("passport-discord").Strategy;
 const path = require("path");
+const { createClient } = require("@libsql/client"); // Importamos Turso
 
 const app = express();
 
@@ -37,24 +38,32 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 // ==========================================
+// CONEXIÓN A TURSO PARA EL RASTREO
+// ==========================================
+const trackerDb = createClient({ 
+    url: process.env.TURSO_URL, 
+    authToken: process.env.TURSO_TOKEN 
+});
+
+// ==========================================
 // RASTREO DE USUARIOS EN LÍNEA (Global)
 // ==========================================
 app.use(async (req, res, next) => {
   if (req.user) {
     try {
-      await webDb.execute({
+      await trackerDb.execute({
         sql: `INSERT INTO active_sessions (user_id, username, avatar, last_seen) VALUES (?, ?, ?, ?) 
               ON CONFLICT(user_id) DO UPDATE SET last_seen = ?, username = ?, avatar = ?`,
         args: [req.user.id, req.user.username, req.user.avatar, Date.now(), Date.now(), req.user.username, req.user.avatar]
       });
+      // console.log(`[TRACKER] Usuario guardado: ${req.user.username}`);
     } catch(e) {
-      console.error("Error guardando sesión activa:", e.message);
+      console.error("[TRACKER] Error guardando sesión:", e.message);
     }
   }
   next();
 });
 // ==========================================
-
 
 // --- RUTAS ---
 app.set("view engine", "ejs");
@@ -100,8 +109,3 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log(`🌐 Abre tu navegador en: http://localhost:${PORT}`);
   console.log(`=========================================`);
 });
-
-
-
-
-
