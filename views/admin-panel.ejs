@@ -102,7 +102,11 @@
                     <div class="flex justify-between"><span class="text-gray-400">Estado:</span><span id="modal-status" class="text-green-400">Online</span></div>
                     <div class="flex justify-between"><span class="text-gray-400">Última vez:</span><span id="modal-lastseen" class="text-white">Hace un momento</span></div>
                 </div>
-                <button onclick="banUser()" class="w-full mt-4 bg-red-600 hover:bg-red-700 text-white text-sm font-medium py-2 rounded-lg transition-colors flex items-center justify-center gap-2">
+                <button onclick="unbanUser()" class="w-full mt-2 bg-green-600 hover:bg-green-700 text-white text-sm font-medium py-2 rounded-lg transition-colors flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Desbanear Usuario
+                </button>
+                <button onclick="banUser()" class="w-full mt-2 bg-red-600 hover:bg-red-700 text-white text-sm font-medium py-2 rounded-lg transition-colors flex items-center justify-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
                     Banear Usuario (Global)
                 </button>
@@ -231,6 +235,19 @@
             }
         }
 
+        async function unbanUser() {
+            if (!selectedUserId) return;
+            try {
+                const res = await fetch('/dashboard/admin/unban', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ guild_id: 'global', user_id: selectedUserId })
+                });
+                if (res.ok) { alert('✅ Orden de desbaneo enviada.'); closeModal(); } 
+                else { alert('❌ Error al enviar.'); }
+            } catch (e) { alert('Error de conexión.'); }
+        }
+
         async function executeRestart() {
             if(!confirm('¿Reiniciar el bot?')) return;
             try {
@@ -252,4 +269,5 @@
     </script>
 </body>
 </html>
+
 

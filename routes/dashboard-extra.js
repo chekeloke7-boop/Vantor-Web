@@ -239,6 +239,38 @@ router.get('/admin/api/users/:id', async (req, res) => {
 router.post('/admin/ban', async (req, res) => {
   if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
   const { guild_id, user_id } = req.body;
+  if (!guild_id || !user_id) return res.status(400).json({ error: 'Faltan datos' });
+
+  try {
+    await db.execute({
+      sql: `INSERT INTO mod_actions (guild_id, user_id, action, reason, status, created_at) 
+            VALUES (?, ?, 'ban', 'Baneado desde el Panel de Admin', 'pending', ?)`,
+      args: [guild_id, user_id, Date.now()]
+    });
+    res.json({ success: true });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: 'Error DB' });
+  }
+});
+
+router.post('/admin/unban', async (req, res) => {
+  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+  const { guild_id, user_id } = req.body;
+  if (!guild_id || !user_id) return res.status(400).json({ error: 'Faltan datos' });
+
+  try {
+    await db.execute({
+      sql: `INSERT INTO mod_actions (guild_id, user_id, action, reason, status, created_at) 
+            VALUES (?, ?, 'unban', 'Desbaneado desde el Panel de Admin', 'pending', ?)`,
+      args: [guild_id, user_id, Date.now()]
+    });
+    res.json({ success: true });
+  } catch (e) {
+    res.status(500).json({ error: 'Error DB' });
+  }
+});
+  const { guild_id, user_id } = req.body;
   
   if (!guild_id || !user_id) return res.status(400).json({ error: 'Faltan datos' });
 
@@ -255,5 +287,6 @@ router.post('/admin/ban', async (req, res) => {
 });
 
 module.exports = router;
+
 
 
