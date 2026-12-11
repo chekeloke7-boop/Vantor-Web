@@ -144,6 +144,16 @@ router.post('/admin/restart', async (req, res) => {
   if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
   try {
     await db.execute({
+      sql: `INSERT INTO bot_commands (command, status, created_at) VALUES ('restart', 'pending', ?)`,
+      args: [Date.now()]
+    });
+    res.json({ success: true, message: 'Comando de reinicio enviado al bot.' });
+  } catch (e) {
+    res.status(500).json({ error: 'Error de base de datos' });
+  }
+});
+  try {
+    await db.execute({
       sql: INSERT INTO bot_commands (command, status, created_at) VALUES ('restart', 'pending', ?),
       args: [Date.now()]
     });
@@ -302,6 +312,7 @@ router.get('/admin/logout', (req, res) => {
 });
 
 module.exports = router;
+
 
 
 
