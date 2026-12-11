@@ -4,7 +4,7 @@ const { createClient } = require('@libsql/client');
 const axios = require('axios');
 require('dotenv').config();
 
-({ url: process.env.TURSO_URL, authToken: process.env.TURSO_TOKEN });
+const db = createClient({ url: process.env.TURSO_URL, authToken: process.env.TURSO_TOKEN });
 router.use(express.urlencoded({ extended: true }));
 
 function getUserGuild(req) {
@@ -29,7 +29,9 @@ async function getDiscordData(guildId) {
   } catch (e) { return { textChannels: [], categories: [], roles: [] }; }
 }
 
-// STATS
+// ==========================================
+// 1. STATS Y CONFIGURACIÓN (Usuario)
+// ==========================================
 router.get('/api/stats', async (req, res) => {
   if (!req.user) return res.status(401).json({ error: 'No auth' });
   const guild = getUserGuild(req); if (!guild) return res.status(403).json({ error: 'No access' });
@@ -67,19 +69,15 @@ router.get('/stats', async (req, res) => {
   res.render('dashboard-stats', { user: req.user, guild, guilds: adminGuilds, currentRange: range, stats });
 });
 
-// SETTINGS
 router.get('/settings', async (req, res) => {
   if (!req.user) return res.redirect('/auth/discord');
   const guildId = req.query.guild; if (!guildId) return res.redirect('/dashboard');
   const adminGuilds = req.user.guilds.filter(g => (g.permissions & 0x8) === 0x8 || (g.permissions & 0x20) === 0x20);
   const guild = adminGuilds.find(g => g.id === guildId); if (!guild) return res.redirect('/dashboard');
-
   const tab = req.query.tab || 'autoresponders';
   let errorMsg = req.query.error || null, successMsg = req.query.success || null;
-  
   let autoresponders = [], ticketConfig = null, welcomeConfig = null, logsConfig = null, modConfig = null, goodbyeConfig = null;
   const { textChannels, categories, roles } = await getDiscordData(guild.id);
-
   try {
     const a = await db.execute({ sql: `SELECT * FROM autoresponders WHERE guild_id = ?`, args: [guild.id] });
     autoresponders = a.rows;
@@ -94,15 +92,10 @@ router.get('/settings', async (req, res) => {
     const gc = await db.execute({ sql: `SELECT * FROM goodbye_config WHERE guild_id = ?`, args: [guild.id] });
     if (gc.rows.length > 0) goodbyeConfig = gc.rows[0];
   } catch (err) { console.error(err); }
-
-  res.render('dashboard-settings', { 
-      user: req.user, guild, guilds: adminGuilds, 
-      autoresponders, ticketConfig, welcomeConfig, logsConfig, modConfig, goodbyeConfig,
-      textChannels, categories, roles, currentTab: tab, errorMsg, successMsg 
-  });
+  res.render('dashboard-settings', { user: req.user, guild, guilds: adminGuilds, autoresponders, ticketConfig, welcomeConfig, logsConfig, modConfig, goodbyeConfig, textChannels, categories, roles, currentTab: tab, errorMsg, successMsg });
 });
 
-// ACCIONES
+// Acciones Usuario
 router.post('/settings/autoresponder/add', async (req, res) => {
   const guild = getUserGuild(req); if (!guild) return res.redirect('/dashboard');
   try { await db.execute({ sql: `INSERT INTO autoresponders (guild_id, trigger, response) VALUES (?, ?, ?)`, args: [guild.id, req.body.trigger.toLowerCase().trim(), req.body.response.trim()] }); res.redirect(`/dashboard/settings?guild=${guild.id}&tab=autoresponders&success=Added`); } catch (err) { res.redirect(`/dashboard/settings?guild=${guild.id}&tab=autoresponders&error=DB error`); }
@@ -139,75 +132,8 @@ router.post('/settings/moderation/save', async (req, res) => {
 });
 
 
-// Ruta para enviar el comando de reinicio
-router.post('/admin/restart', async (req, res) => {
-  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
-  try {
-    await db.execute({
-      sql: `INSERT INTO bot_commands (command, status, created_at) VALUES ('restart', 'pending', ?)`,
-      args: [Date.now()]
-    });
-    res.json({ success: true, message: 'Comando de reinicio enviado al bot.' });
-  } catch (e) {
-    res.status(500).json({ error: 'Error de base de datos' });
-  }
-});
-  try {
-    await db.execute({
-      sql: INSERT INTO bot_commands (command, status, created_at) VALUES ('restart', 'pending', ?),
-      args: [Date.now()]
-    });
-    res.json({ success: true, message: 'Comando de reinicio enviado al bot.' });
-  } catch (e) {
-    res.status(500).json({ error: 'Error de base de datos' });
-  }
-});
-
 // ==========================================
-// ADMIN PANEL (Rutas protegidas)
-// ==========================================
-router.get('/admin', (req, res) => {
-  if (req.session.isAdmin) {
-    return res.redirect('/dashboard/admin/panel');
-  }
-  res.render('admin-login', { error: req.query.error || null });
-});
-
-router.post('/admin/login', (req, res) => {
-  const { password } = req.body;
-  // Contraseña maestra
-  if (password === "vantoradminpaneloficial@#@#1609") {
-    req.session.isAdmin = true;
-    res.redirect('/dashboard/admin/panel');
-  } else {
-    res.redirect('/dashboard/admin?error=Contraseña incorrecta');
-  }
-});
-
-router.get('/admin/panel', async (req, res) => {
-  if (!req.session.isAdmin) return res.redirect('/dashboard/admin');
-  
-  let totalGuilds = 0;
-  let totalMessages = 0;
-  try {
-    const g = await db.execute(`SELECT COUNT(DISTINCT guild_id) as c FROM server_stats`);
-    totalGuilds = g.rows[0]?.c || 0;
-
-    const m = await db.execute(`SELECT SUM(messages_count) as c FROM server_stats`);
-    totalMessages = m.rows[0]?.c || 0;
-  } catch(e) {}
-
-  res.render('admin-panel', { totalGuilds, totalMessages });
-});
-
-router.get('/admin/logout', (req, res) => {
-  req.session.isAdmin = false;
-  res.redirect('/dashboard');
-});
-
-
-// ==========================================
-// ADMIN PANEL (Super Panel)
+// 2. ADMIN PANEL
 // ==========================================
 router.get('/admin', (req, res) => {
   if (req.session.isAdmin) return res.redirect('/dashboard/admin/panel');
@@ -224,80 +150,27 @@ router.post('/admin/login', (req, res) => {
   }
 });
 
-// API para el Polling del Panel en Tiempo Real
 router.get('/admin/api/stats', async (req, res) => {
   if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
-  
   let data = { totalGuilds: 0, totalMessages: 0, totalAR: 0, totalTickets: 0, activeUsers: [] };
-
   try {
     const g = await db.execute(`SELECT COUNT(DISTINCT guild_id) as c FROM server_stats`);
     data.totalGuilds = g.rows[0]?.c || 0;
-    
     const m = await db.execute(`SELECT SUM(messages_count) as c FROM server_stats`);
     data.totalMessages = m.rows[0]?.c || 0;
-
     const a = await db.execute(`SELECT COUNT(*) as c FROM autoresponders`);
     data.totalAR = a.rows[0]?.c || 0;
-
     const t = await db.execute(`SELECT COUNT(*) as c FROM tickets WHERE status = 'open'`);
     data.totalTickets = t.rows[0]?.c || 0;
 
-    // Leer usuarios activos (últimos 5 minutos)
     const fiveMinsAgo = Date.now() - (5 * 60 * 1000);
-    const users = await db.execute({
-      sql: `SELECT * FROM active_sessions WHERE last_seen > ?`,
-      args: [fiveMinsAgo]
-    });
+    const users = await db.execute({ sql: `SELECT * FROM active_sessions WHERE last_seen > ?`, args: [fiveMinsAgo] });
     
-    data.activeUsers = users.rows.map(u => ({
-        name: u.username,
-        avatar: u.avatar,
-        id: u.user_id,
-        status: 'Online'
-    }));
-
-  } catch (e) { console.error(e); }
-  res.json(data);
-});
-  
-  let data = {
-    totalGuilds: 0,
-    totalMessages: 0,
-    totalAR: 0,
-    totalTickets: 0,
-    activeUsers: []
-  };
-
-  try {
-    // Stats globales
-    const g = await db.execute(`SELECT COUNT(DISTINCT guild_id) as c FROM server_stats`);
-    data.totalGuilds = g.rows[0]?.c || 0;
-    
-    const m = await db.execute(`SELECT SUM(messages_count) as c FROM server_stats`);
-    data.totalMessages = m.rows[0]?.c || 0;
-
-    const a = await db.execute(`SELECT COUNT(*) as c FROM autoresponders`);
-    data.totalAR = a.rows[0]?.c || 0;
-
-    const t = await db.execute(`SELECT COUNT(*) as c FROM tickets WHERE status = 'open'`);
-    data.totalTickets = t.rows[0]?.c || 0;
-
-    // Simular usuarios conectados (en un caso real, usarías un mapa de sesiones en memoria)
-    // Por ahora, mostraremos al admin actual
-    if (req.user) {
-      data.activeUsers.push({
-        name: req.user.username,
-        avatar: req.user.avatar,
-        id: req.user.id,
-        status: 'Online (Tú)'
-      });
+    data.activeUsers = users.rows.map(u => ({ name: u.username, avatar: u.avatar, id: u.user_id, status: 'Online' }));
+    if (data.activeUsers.length === 0 && req.user) {
+        data.activeUsers.push({ name: req.user.username, avatar: req.user.avatar, id: req.user.id, status: 'Online' });
     }
-
-  } catch (e) {
-    console.error(e);
-  }
-
+  } catch (e) { console.error(e); }
   res.json(data);
 });
 
@@ -311,11 +184,17 @@ router.get('/admin/logout', (req, res) => {
   res.redirect('/dashboard');
 });
 
+router.post('/admin/restart', async (req, res) => {
+  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+  try {
+    await db.execute({
+      sql: `INSERT INTO bot_commands (command, status, created_at) VALUES ('restart', 'pending', ?)`,
+      args: [Date.now()]
+    });
+    res.json({ success: true, message: 'Comando de reinicio enviado al bot.' });
+  } catch (e) {
+    res.status(500).json({ error: 'Error de base de datos' });
+  }
+});
+
 module.exports = router;
-
-
-
-
-
-
-
