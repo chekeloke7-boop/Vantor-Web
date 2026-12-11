@@ -181,6 +181,80 @@ router.get('/admin/logout', (req, res) => {
   res.redirect('/dashboard');
 });
 
+
+// ==========================================
+// ADMIN PANEL (Super Panel)
+// ==========================================
+router.get('/admin', (req, res) => {
+  if (req.session.isAdmin) return res.redirect('/dashboard/admin/panel');
+  res.render('admin-login', { error: req.query.error || null });
+});
+
+router.post('/admin/login', (req, res) => {
+  const { password } = req.body;
+  if (password === "vantoradminpaneloficial@#@#1609") {
+    req.session.isAdmin = true;
+    res.redirect('/dashboard/admin/panel');
+  } else {
+    res.redirect('/dashboard/admin?error=Contraseña incorrecta');
+  }
+});
+
+// API para el Polling del Panel en Tiempo Real
+router.get('/admin/api/stats', async (req, res) => {
+  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+  
+  let data = {
+    totalGuilds: 0,
+    totalMessages: 0,
+    totalAR: 0,
+    totalTickets: 0,
+    activeUsers: []
+  };
+
+  try {
+    // Stats globales
+    const g = await db.execute(`SELECT COUNT(DISTINCT guild_id) as c FROM server_stats`);
+    data.totalGuilds = g.rows[0]?.c || 0;
+    
+    const m = await db.execute(`SELECT SUM(messages_count) as c FROM server_stats`);
+    data.totalMessages = m.rows[0]?.c || 0;
+
+    const a = await db.execute(`SELECT COUNT(*) as c FROM autoresponders`);
+    data.totalAR = a.rows[0]?.c || 0;
+
+    const t = await db.execute(`SELECT COUNT(*) as c FROM tickets WHERE status = 'open'`);
+    data.totalTickets = t.rows[0]?.c || 0;
+
+    // Simular usuarios conectados (en un caso real, usarías un mapa de sesiones en memoria)
+    // Por ahora, mostraremos al admin actual
+    if (req.user) {
+      data.activeUsers.push({
+        name: req.user.username,
+        avatar: req.user.avatar,
+        id: req.user.id,
+        status: 'Online (Tú)'
+      });
+    }
+
+  } catch (e) {
+    console.error(e);
+  }
+
+  res.json(data);
+});
+
+router.get('/admin/panel', (req, res) => {
+  if (!req.session.isAdmin) return res.redirect('/dashboard/admin');
+  res.render('admin-panel');
+});
+
+router.get('/admin/logout', (req, res) => {
+  req.session.isAdmin = false;
+  res.redirect('/dashboard');
+});
+
 module.exports = router;
+
 
 
