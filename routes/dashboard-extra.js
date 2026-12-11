@@ -85,7 +85,20 @@ router.get('/admin/api/maintenance', async (req, res) => {
 });
 
 router.post('/admin/maintenance', async (req, res) => {
-  if (!isAdmin(req)) return res.status(401).json({ error: 'No auth' });
+  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+  try {
+    // Aseguramos que la fila existe y actualizamos
+    await db.execute({
+      sql: `INSERT INTO web_settings (id, maintenance_mode) VALUES (1, ?) 
+            ON CONFLICT(id) DO UPDATE SET maintenance_mode = ?`,
+      args: [req.body.active ? 1 : 0, req.body.active ? 1 : 0]
+    });
+    res.json({ success: true });
+  } catch (e) { 
+    console.error("Error setting maintenance:", e);
+    res.status(500).json({ error: 'DB error' }); 
+  }
+});
   try {
     await db.execute({ sql: `UPDATE web_settings SET maintenance_mode = ? WHERE id = 1`, args: [req.body.active ? 1 : 0] });
     res.json({ success: true });
@@ -140,3 +153,4 @@ router.post('/admin/unban', async (req, res) => {
 });
 
 module.exports = router;
+
