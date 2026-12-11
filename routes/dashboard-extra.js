@@ -8,6 +8,19 @@ const db = createClient({ url: process.env.TURSO_URL, authToken: process.env.TUR
 router.use(express.urlencoded({ extended: true }));
 router.use(express.json());
 
+async function getDiscordData(guildId) {
+  try {
+    const [channelsRes, rolesRes] = await Promise.all([
+      axios.get(`https://discord.com/api/v10/guilds/${guildId}/channels`, { headers: { Authorization: `Bot ${process.env.BOT_TOKEN}` } }),
+      axios.get(`https://discord.com/api/v10/guilds/${guildId}/roles`, { headers: { Authorization: `Bot ${process.env.BOT_TOKEN}` } })
+    ]);
+    const textChannels = channelsRes.data.filter(c => c.type === 0);
+    const categories = channelsRes.data.filter(c => c.type === 4);
+    const roles = rolesRes.data.filter(r => r.name !== '@everyone' && !r.managed);
+    return { textChannels, categories, roles };
+  } catch (e) { return { textChannels: [], categories: [], roles: [] }; }
+}
+
 function isAdmin(req) { return req.session.isAdmin; }
 function getUserGuild(req) {
   const guildId = req.query.guild || req.body.guild;
@@ -152,4 +165,58 @@ router.post('/admin/unban', async (req, res) => {
   try { await db.execute({ sql: `INSERT INTO mod_actions (guild_id, user_id, action, reason, status, created_at) VALUES (?, ?, 'unban', 'Admin Panel', 'pending', ?)`, args: [guild_id, user_id, Date.now()] }); res.json({ success: true }); } catch (e) { res.status(500).json({ error: 'Error DB' }); }
 });
 
+
+// ==========================================
+// RUTA DE CONFIGURACIÓN (Settings)
+// ==========================================
+router.get('/settings', async (req, res) => {
+  if (!req.user) return res.redirect('/auth/discord');
+  const guildId = req.query.guild;
+  if (!guildId) return res.redirect('/dashboard');
+
+  const adminGuilds = req.user.guilds.filter(g => (g.permissions & 0x8) === 0x8 || (g.permissions & 0x20) === 0x20);
+  const guild = adminGuilds.find(g => g.id === guildId);
+  if (!guild) return res.redirect('/dashboard');
+
+  const tab = req.query.tab || 'autoresponders';
+  let errorMsg = req.query.error || null, successMsg = req.query.success || null;
+  
+  let autoresponders = [], ticketConfig = null, welcomeConfig = null, logsConfig = null, modConfig = null, goodbyeConfig = null;
+  const { textChannels, categories, roles } = await getDiscordData(guild.id);
+
+  try {
+    const a = await db.execute({ sql: `SELECT * FROM autoresponders WHERE guild_id = ?`, args: [guild.id] });
+    autoresponders = a.rows;
+    const tc = await db.execute({ sql: `SELECT * FROM ticket_config WHERE guild_id = ?`, args: [guild.id] });
+    if (tc.rows.length > 0) ticketConfig = tc.rows[0];
+    const wc = await db.execute({ sql: `SELECT * FROM welcome_config WHERE guild_id = ?`, args: [guild.id] });
+    if (wc.rows.length > 0) welcomeConfig = wc.rows[0];
+    const lc = await db.execute({ sql: `SELECT * FROM logs_config WHERE guild_id = ?`, args: [guild.id] });
+    if (lc.rows.length > 0) logsConfig = lc.rows[0];
+    const mc = await db.execute({ sql: `SELECT * FROM mod_config WHERE guild_id = ?`, args: [guild.id] });
+    if (mc.rows.length > 0) modConfig = mc.rows[0];
+    const gc = await db.execute({ sql: `SELECT * FROM goodbye_config WHERE guild_id = ?`, args: [guild.id] });
+    if (gc.rows.length > 0) goodbyeConfig = gc.rows[0];
+  } catch (err) { console.error(err); }
+
+  res.render('dashboard-settings', { 
+      user: req.user, 
+      guild, 
+      guilds: adminGuilds, 
+      autoresponders, 
+      ticketConfig, 
+      welcomeConfig, 
+      logsConfig, 
+      modConfig, 
+      goodbyeConfig, 
+      textChannels, 
+      categories, 
+      roles, 
+      currentTab: tab, 
+      errorMsg, 
+      successMsg 
+  });
+});
+
 module.exports = router;
+
