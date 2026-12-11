@@ -197,39 +197,7 @@
             }
         }
 
-        async function checkMaintenance() {
-            try {
-                const res = await fetch('/dashboard/admin/api/maintenance');
-                if (!res.ok) return;
-                const data = await res.json();
-                const btn = document.getElementById('btn-maint');
-                if (!btn) return;
-                
-                if (data.maintenance) {
-                    btn.innerText = 'Disable Maintenance';
-                    btn.classList.add('bg-red-900/40', 'border-red-900/50');
-                    btn.classList.remove('bg-white/5');
-                } else {
-                    btn.innerText = 'Enable Maintenance';
-                    btn.classList.remove('bg-red-900/40', 'border-red-900/50');
-                    btn.classList.add('bg-white/5');
-                }
-            } catch(e) {}
-        }
-
-        async function toggleMaintenance() {
-            if(!confirm('Are you sure you want to change the maintenance mode?')) return;
-            try {
-                const res = await fetch('/dashboard/admin/api/maintenance');
-                const data = await res.json();
-                const newState = !data.maintenance;
-                
-                await fetch('/dashboard/admin/maintenance', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ active: newState })
-                });
-                checkMaintenance();
+        
             } catch(e) { alert('Error changing maintenance mode'); }
         }
 
@@ -373,5 +341,42 @@
         fetchAdminStats();
         checkMaintenance();
     </script>
+<script>
+    async function checkMaintenance() {
+        try {
+            const res = await fetch('/dashboard/admin/api/maintenance');
+            const data = await res.json();
+            const btn = document.getElementById('btn-maint');
+            if (!btn) return;
+            
+            if (data.maintenance) {
+                btn.innerText = 'Disable Maintenance';
+                btn.classList.add('bg-red-900/40', 'border-red-900/50');
+                btn.classList.remove('bg-white/5');
+            } else {
+                btn.innerText = 'Enable Maintenance';
+                btn.classList.remove('bg-red-900/40', 'border-red-900/50');
+                btn.classList.add('bg-white/5');
+            }
+        } catch(e) {}
+    }
+
+    async function toggleMaintenance() {
+        if(!confirm('Are you sure?')) return;
+        try {
+            const res = await fetch('/dashboard/admin/api/maintenance');
+            const data = await res.json();
+            const newState = !data.maintenance;
+            
+            await fetch('/dashboard/admin/maintenance', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ active: newState })
+            });
+            checkMaintenance();
+        } catch(e) { alert('Error'); }
+    }
+</script>
 </body>
 </html>
+

@@ -64,6 +64,31 @@ app.use(async (req, res, next) => {
 });
 // ==========================================
 
+
+// ==========================================
+// MIDDLEWARE DE MANTENIMIENTO GLOBAL
+// ==========================================
+app.use(async (req, res, next) => {
+  if (req.path.startsWith('/dashboard/admin') || req.path === '/maintenance' || req.path.startsWith('/auth') || req.path === '/favicon.ico') {
+    return next();
+  }
+  if (req.session && req.session.isAdmin) {
+    return next();
+  }
+  try {
+    const result = await trackerDb.execute(`SELECT maintenance_mode FROM web_settings WHERE id = 1`);
+    if (result.rows.length > 0 && result.rows[0].maintenance_mode === 1) {
+      return res.redirect('/maintenance');
+    }
+  } catch (e) {}
+  next();
+});
+
+app.get('/maintenance', (req, res) => {
+  res.render('maintenance', { botName: "Vantor | Official Bot", user: req.user });
+});
+// ==========================================
+
 // --- RUTAS ---
 app.set("view engine", "ejs");
 app.use(express.static(path.join(__dirname, "public")));
@@ -118,5 +143,6 @@ app.listen(PORT, "0.0.0.0", () => {
   console.log(`🌐 Abre tu navegador en: http://localhost:${PORT}`);
   console.log(`=========================================`);
 });
+
 
 
