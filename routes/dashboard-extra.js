@@ -6,6 +6,7 @@ require('dotenv').config();
 
 const db = createClient({ url: process.env.TURSO_URL, authToken: process.env.TURSO_TOKEN });
 router.use(express.urlencoded({ extended: true }));
+router.use(express.json());
 
 function getUserGuild(req) {
   const guildId = req.query.guild || req.body.guild;
@@ -262,3 +263,4 @@ router.post('/admin/unban', async (req, res) => {
 });
 
 module.exports = router;
+
