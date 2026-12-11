@@ -214,5 +214,30 @@ router.post('/admin/unban', async (req, res) => {
   try { await db.execute({ sql: `INSERT INTO mod_actions (guild_id, user_id, action, reason, status, created_at) VALUES (?, ?, 'unban', 'Desbaneado desde el Panel de Admin', 'pending', ?)`, args: [guild_id, user_id, Date.now()] }); res.json({ success: true }); } catch (e) { res.status(500).json({ error: 'Error DB' }); }
 });
 
+
+// ==========================================
+// MODO MANTENIMIENTO
+// ==========================================
+router.get('/admin/api/maintenance', async (req, res) => {
+  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+  try {
+    const s = await db.execute(`SELECT maintenance_mode FROM web_settings WHERE id = 1`);
+    res.json({ maintenance: s.rows[0]?.maintenance_mode === 1 });
+  } catch (e) { res.status(500).json({ error: 'DB error' }); }
+});
+
+router.post('/admin/maintenance', async (req, res) => {
+  if (!req.session.isAdmin) return res.status(401).json({ error: 'No auth' });
+  const { active } = req.body;
+  try {
+    await db.execute({
+      sql: `UPDATE web_settings SET maintenance_mode = ? WHERE id = 1`,
+      args: [active ? 1 : 0]
+    });
+    res.json({ success: true, active });
+  } catch (e) { res.status(500).json({ error: 'DB error' }); }
+});
+
 module.exports = router;
+
 
