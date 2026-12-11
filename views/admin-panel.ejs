@@ -89,13 +89,12 @@
                 </table>
             </div>
         </div>
-    </div>
 
-    <!-- VISTA 3: DIRECTORIO GLOBAL -->
+        <!-- VISTA 3: DIRECTORIO GLOBAL -->
         <div id="view-directory" style="display: none;">
             <div class="admin-card overflow-hidden">
                 <div class="p-4 border-b border-white/5 flex justify-between items-center">
-                    <h2 class="text-sm font-semibold text-white">Directorio de Usuarios Global</h2>
+                    <h2 class="text-sm font-semibold text-white">Directorio Global (Usuarios y Servidores)</h2>
                     <input type="text" id="search-directory" placeholder="Buscar usuarios..." class="bg-white/5 border border-white/10 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none">
                 </div>
                 <table class="w-full text-left text-sm">
@@ -112,8 +111,9 @@
                 </table>
             </div>
         </div>
+    </div>
 
-        <!-- Modal de Perfil -->
+    <!-- Modal de Perfil -->
     <div id="user-modal" class="modal">
         <div class="bg-[#0a0a0a] border border-white/10 rounded-xl w-96 p-6 relative">
             <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-500 hover:text-white">&times;</button>
@@ -133,20 +133,23 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
                     Banear Usuario (Global)
                 </button>
-                </div>
             </div>
         </div>
     </div>
 
     <script>
-        let allUsers = []; let selectedUserId = null; let selectedGuildId = null;
+        let allUsers = [];
+        let directoryUsers = [];
+        let selectedUserId = null;
 
         function switchTab(tab) {
             document.getElementById('view-dashboard').style.display = tab === 'dashboard' ? 'block' : 'none';
             document.getElementById('view-users').style.display = tab === 'users' ? 'block' : 'none';
+            document.getElementById('view-directory').style.display = tab === 'directory' ? 'block' : 'none';
             
             document.getElementById('tab-dashboard').className = tab === 'dashboard' ? 'px-4 py-2 rounded-md text-sm font-medium text-white bg-[#8B0000]' : 'px-4 py-2 rounded-md text-sm font-medium text-gray-400 hover:text-white';
             document.getElementById('tab-users').className = tab === 'users' ? 'px-4 py-2 rounded-md text-sm font-medium text-white bg-[#8B0000]' : 'px-4 py-2 rounded-md text-sm font-medium text-gray-400 hover:text-white';
+            document.getElementById('tab-directory').className = tab === 'directory' ? 'px-4 py-2 rounded-md text-sm font-medium text-white bg-[#8B0000]' : 'px-4 py-2 rounded-md text-sm font-medium text-gray-400 hover:text-white';
 
             if (tab === 'users') fetchAllUsers();
             if (tab === 'directory') fetchDirectory();
@@ -223,70 +226,27 @@
             `).join('');
         }
 
-        function openProfile(userId) {
-            selectedUserId = userId;
-            const user = allUsers.find(u => u.user_id === userId);
-            if(!user) return;
-            document.getElementById('modal-avatar').src = `https://cdn.discordapp.com/avatars/${user.user_id}/${user.avatar}.png`;
-            document.getElementById('modal-name').innerText = user.username;
-            document.getElementById('modal-id').innerText = `ID: ${user.user_id}`;
-            document.getElementById('modal-lastseen').innerText = new Date(user.last_seen).toLocaleString();
-            document.getElementById('user-modal').style.display = 'flex';
-        }
-
-        function closeModal() { document.getElementById('user-modal').style.display = 'none'; }
-
-        async function banUser() {
-            if (!selectedUserId) return;
-            if (!confirm('¿Estás seguro de que quieres banear a este usuario en TODOS los servidores donde está el bot?')) return;
-
-            try {
-                // Enviamos la orden de baneo (sin especificar guild para que sea global)
-                const res = await fetch('/dashboard/admin/ban', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ guild_id: 'global', user_id: selectedUserId })
-                });
-                
-                if (res.ok) {
-                    alert('✅ Orden de baneo enviada al bot. Se aplicará en segundos.');
-                    closeModal();
-                } else {
-                    alert('❌ Error al enviar la orden.');
-                }
-            } catch (e) {
-                alert('Error de conexión.');
-            }
-        }
-
-        async function unbanUser() {
-            if (!selectedUserId) return;
-            try {
-                const res = await fetch('/dashboard/admin/unban', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ guild_id: 'global', user_id: selectedUserId })
-                });
-                if (res.ok) { alert('✅ Orden de desbaneo enviada.'); closeModal(); } 
-                else { alert('❌ Error al enviar.'); }
-            } catch (e) { alert('Error de conexión.'); }
-        }
-
         async function fetchDirectory() {
+            const tbody = document.getElementById('directory-table-body');
+            tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">Cargando directorio...</td></tr>';
+            
             try {
                 const res = await fetch('/dashboard/admin/api/directory');
+                if (!res.ok) throw new Error('Error al cargar');
                 const data = await res.json();
+                directoryUsers = data;
                 renderDirectory(data);
-            } catch(e) {}
+            } catch(e) {
+                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-red-500">Error al cargar el directorio. Revisa la consola o el servidor.</td></tr>';
+            }
         }
 
         function renderDirectory(users) {
             const tbody = document.getElementById('directory-table-body');
             if(users.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No hay usuarios registrados en el directorio.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-500">No hay usuarios en el directorio.</td></tr>';
                 return;
             }
-            
             tbody.innerHTML = users.map(u => `
                 <tr class="hover:bg-white/5 transition-colors">
                     <td class="px-6 py-4 flex items-center gap-3">
@@ -302,6 +262,25 @@
             `).join('');
         }
 
+        function openProfile(userId) {
+            selectedUserId = userId;
+            const user = allUsers.find(u => u.user_id === userId) || directoryUsers.find(u => u.id === userId);
+            if(!user) return;
+            
+            const avatar = user.avatar || user.user_avatar;
+            const name = user.username || user.user_name;
+            const id = user.user_id || user.id;
+            const lastSeen = user.last_seen;
+
+            document.getElementById('modal-avatar').src = `https://cdn.discordapp.com/avatars/${id}/${avatar}.png`;
+            document.getElementById('modal-name').innerText = name;
+            document.getElementById('modal-id').innerText = `ID: ${id}`;
+            document.getElementById('modal-lastseen').innerText = new Date(lastSeen).toLocaleString();
+            document.getElementById('user-modal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('user-modal').style.display = 'none'; }
+
         async function executeRestart() {
             if(!confirm('¿Reiniciar el bot?')) return;
             try {
@@ -310,9 +289,47 @@
             } catch(e) {}
         }
 
+        async function banUser() {
+            if (!selectedUserId) return;
+            if (!confirm('¿Estás seguro de que quieres banear a este usuario en TODOS los servidores?')) return;
+
+            try {
+                const res = await fetch('/dashboard/admin/ban', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ guild_id: 'global', user_id: selectedUserId })
+                });
+                
+                if (res.ok) {
+                    alert('✅ Orden de baneo enviada.');
+                    closeModal();
+                } else {
+                    alert('❌ Error al enviar.');
+                }
+            } catch (e) { alert('Error de conexión.'); }
+        }
+
+        async function unbanUser() {
+            if (!selectedUserId) return;
+            try {
+                const res = await fetch('/dashboard/admin/unban', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ guild_id: 'global', user_id: selectedUserId })
+                });
+                if (res.ok) { alert('✅ Orden de desbaneo enviada.'); closeModal(); } 
+                else { alert('❌ Error al enviar.'); }
+            } catch (e) { alert('Error de conexión.'); }
+        }
+
         document.getElementById('search-user').addEventListener('input', (e) => {
             const term = e.target.value.toLowerCase();
             renderUsers(allUsers.filter(u => u.username.toLowerCase().includes(term) || u.user_id.includes(term)));
+        });
+
+        document.getElementById('search-directory').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            renderDirectory(directoryUsers.filter(u => u.username.toLowerCase().includes(term) || u.id.includes(term)));
         });
 
         setInterval(() => {
@@ -323,6 +340,3 @@
     </script>
 </body>
 </html>
-
-
-
